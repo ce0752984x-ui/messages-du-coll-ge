@@ -1,0 +1,485 @@
+/* ============================================================
+   style.css — Charte graphique Éducation nationale / DSFR
+   Bleu France #000091 · Rouge Marianne #E1000F
+   ============================================================ */
+
+/* --- Police Marianne (CDN officiel DSFR) --- */
+@import url('https://cdn.jsdelivr.net/gh/systeme-de-design-gouv-fr/dsfr@v1.9.3/dist/fonts/fonts.css');
+
+/* --- Variables de couleurs DSFR --- */
+:root {
+  --bleu-france: #000091;
+  --bleu-france-hover: #1212ff;
+  --bleu-france-active: #2323ff;
+  --rouge-marianne: #e1000f;
+  --rouge-marianne-hover: #f93f42;
+  --rouge-marianne-active: #f95a5c;
+
+  --grey-50: #f6f6f6;
+  --grey-100: #ededed;
+  --grey-200: #e3e3fd;
+  --grey-300: #cacaca;
+  --grey-600: #6a6a6a;
+  --grey-900: #1e1e1e;
+
+  --texte: #1e1e1e;
+  --texte-secondaire: #6a6a6a;
+  --fond: #ffffff;
+  --fond-gris: #f6f6f6;
+
+  --info: #0063cb;
+  --info-fond: #e8edff;
+
+  --rayon: 0.25rem;
+  --ombre: 0 2px 6px rgba(0, 0, 0, 0.08);
+  --transition: 0.2s ease;
+}
+
+/* --- Base --- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Marianne', Arial, sans-serif;
+  color: var(--texte);
+  background-color: var(--fond);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--bleu-france);
+  text-decoration: underline;
+}
+
+a:hover {
+  color: var(--bleu-france-hover);
+}
+
+/* ============================================================
+   EN-TÊTE / BLOC-MARQUE
+   ============================================================ */
+
+.entete {
+  background-color: var(--fond);
+  border-bottom: 2px solid var(--bleu-france);
+  padding: 1rem 1.5rem;
+}
+
+.entete__inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.bloc-marque {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.bloc-marque__logo {
+  width: 40px;
+  height: 40px;
+  background: var(--bleu-france);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.2rem;
+  border-radius: var(--rayon);
+  flex-shrink: 0;
+}
+
+.bloc-marque__texte {
+  line-height: 1.2;
+}
+
+.bloc-marque__nom {
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--bleu-france);
+}
+
+.bloc-marque__devise {
+  font-size: 0.7rem;
+  color: var(--texte-secondaire);
+  letter-spacing: 0.05em;
+}
+
+.entete__titre {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--bleu-france);
+}
+
+/* ============================================================
+   CONTENU PRINCIPAL
+   ============================================================ */
+
+.conteneur {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+.titre-page {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--bleu-france);
+  margin-bottom: 0.5rem;
+}
+
+.sous-titre-page {
+  color: var(--texte-secondaire);
+  margin-bottom: 2rem;
+  font-size: 0.95rem;
+}
+
+/* ============================================================
+   MESSAGES D'INFORMATION (fr-alert)
+   ============================================================ */
+
+.message-info {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  background-color: var(--info-fond);
+  border-left: 4px solid var(--info);
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem;
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  font-size: 0.9rem;
+}
+
+.message-info__icone {
+  flex-shrink: 0;
+  font-weight: 700;
+  color: var(--info);
+  font-size: 1.1rem;
+}
+
+.message-info p {
+  margin: 0;
+}
+
+/* ============================================================
+   ONGLETS / WIDGETS DE MESSAGES
+   ============================================================ */
+
+.grille-messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+}
+
+.carte-message {
+  background: var(--fond);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  transition: transform var(--transition), box-shadow var(--transition);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.carte-message:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.carte-message__entete {
+  background-color: var(--bleu-france);
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.carte-message__date {
+  font-weight: 400;
+  font-size: 0.7rem;
+  opacity: 0.9;
+}
+
+.carte-message__corps {
+  padding: 1rem;
+}
+
+.carte-message__titre {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--bleu-france);
+  margin-bottom: 0.5rem;
+}
+
+.carte-message__extrait {
+  color: var(--texte-secondaire);
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+.carte-message__auteur {
+  font-size: 0.8rem;
+  color: var(--texte-secondaire);
+  border-top: 1px solid var(--grey-200);
+  padding-top: 0.6rem;
+  display: none; /* Masqué par défaut, révélé au clic */
+}
+
+.carte-message.ouverte .carte-message__auteur {
+  display: block;
+}
+
+.carte-message__auteur strong {
+  color: var(--bleu-france);
+}
+
+/* État "aucun message" */
+.aucun-message {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--texte-secondaire);
+  background: var(--fond-gris);
+  border-radius: var(--rayon);
+  border: 1px dashed var(--grey-300);
+}
+
+/* ============================================================
+   BOUTONS (fr-btn)
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1.2rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  border-radius: var(--rayon);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--transition), color var(--transition);
+  line-height: 1.2;
+}
+
+.btn--primaire {
+  background-color: var(--bleu-france);
+  color: #fff;
+}
+
+.btn--primaire:hover {
+  background-color: var(--bleu-france-hover);
+  color: #fff;
+}
+
+.btn--primaire:active {
+  background-color: var(--bleu-france-active);
+}
+
+.btn--secondaire {
+  background-color: #fff;
+  color: var(--bleu-france);
+  border-color: var(--bleu-france);
+}
+
+.btn--secondaire:hover {
+  background-color: var(--grey-200);
+}
+
+.btn--danger {
+  background-color: var(--rouge-marianne);
+  color: #fff;
+}
+
+.btn--danger:hover {
+  background-color: var(--rouge-marianne-hover);
+}
+
+.btn--danger:active {
+  background-color: var(--rouge-marianne-active);
+}
+
+.btn--petit {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8rem;
+}
+
+/* ============================================================
+   PANNEAU D'ADMINISTRATION (/admin)
+   ============================================================ */
+
+.admin-entete {
+  background-color: var(--bleu-france);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.admin-entete__titre {
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.admin-entete__lien {
+  color: #fff;
+  font-size: 0.85rem;
+  text-decoration: underline;
+}
+
+.admin-conteneur {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Formulaire */
+.formulaire-message {
+  background: var(--fond);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--rayon);
+  padding: 1.5rem;
+  margin-bottom: 2rem;
+  box-shadow: var(--ombre);
+}
+
+.formulaire-message h2 {
+  font-size: 1.1rem;
+  color: var(--bleu-france);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--grey-200);
+}
+
+.champ {
+  margin-bottom: 1rem;
+}
+
+.champ label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 500;
+  margin-bottom: 0.3rem;
+  color: var(--texte);
+}
+
+.champ input,
+.champ textarea {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  font-family: inherit;
+  font-size: 0.9rem;
+  border: 1px solid var(--grey-300);
+  border-radius: var(--rayon);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
+.champ input:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--bleu-france);
+  box-shadow: 0 0 0 3px rgba(0, 0, 145, 0.15);
+}
+
+.champ textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.champ__actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-top: 0.5rem;
+}
+
+/* Liste des messages dans l'admin */
+.liste-admin {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.ligne-admin {
+  background: var(--fond);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.ligne-admin__infos {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ligne-admin__titre {
+  font-weight: 700;
+  color: var(--bleu-france);
+  font-size: 0.95rem;
+}
+
+.ligne-admin__meta {
+  font-size: 0.8rem;
+  color: var(--texte-secondaire);
+  margin-top: 0.15rem;
+}
+
+.ligne-admin__actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 640px) {
+  .entete__inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .grille-messages {
+    grid-template-columns: 1fr;
+  }
+
+  .ligne-admin {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .ligne-admin__actions {
+    width: 100%;
+  }
+
+  .ligne-admin__actions .btn {
+    flex: 1;
+  }
+}
