@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Messages du collège — Éducation nationale</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       VUE PUBLIQUE (écran principal)
+       ============================================================ -->
+  <div id="vue-publique">
+
+    <header class="entete">
+      <div class="entete__inner">
+        <div class="bloc-marque">
+          <div class="bloc-marque__logo" aria-hidden="true">RF</div>
+          <div class="bloc-marque__texte">
+            <div class="bloc-marque__nom">République française</div>
+            <div class="bloc-marque__devise">Liberté · Égalité · Fraternité</div>
+          </div>
+        </div>
+        <div class="entete__titre">Messages du collège</div>
+      </div>
+    </header>
+
+    <main class="conteneur">
+      <h1 class="titre-page">Derniers messages</h1>
+      <p class="sous-titre-page">
+        Informations à destination de la communauté éducative.
+      </p>
+
+      <!-- Message d'information DSFR -->
+      <div class="message-info" role="status">
+        <span class="message-info__icone" aria-hidden="true">ℹ</span>
+        <p>
+          Cliquez sur une carte pour afficher le créateur du message.
+        </p>
+      </div>
+
+      <!-- Grille des messages -->
+      <div id="grille-messages" class="grille-messages"></div>
+      <div id="aucun-message" class="aucun-message" style="display: none;">
+        Aucun message pour le moment.
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================
+       VUE ADMINISTRATION (/admin)
+       ============================================================ -->
+  <div id="vue-admin" style="display: none;">
+
+    <header class="admin-entete">
+      <div class="admin-entete__titre">Panneau d'administration</div>
+      <a class="admin-entete__lien" href="#" id="lien-retour">← Retour au site</a>
+    </header>
+
+    <main class="admin-conteneur">
+
+      <!-- Formulaire de création / modification -->
+      <section class="formulaire-message">
+        <h2 id="formulaire-titre">Ajouter un message</h2>
+
+        <form id="formulaire-message">
+          <input type="hidden" id="message-id" value="" />
+
+          <div class="champ">
+            <label for="message-titre">Titre du message</label>
+            <input
+              type="text"
+              id="message-titre"
+              name="titre"
+              required
+              placeholder="Ex. : Réunion parents-professeurs"
+            />
+          </div>
+
+          <div class="champ">
+            <label for="message-contenu">Contenu</label>
+            <textarea
+              id="message-contenu"
+              name="contenu"
+              required
+              placeholder="Rédigez ici le contenu du message…"
+            ></textarea>
+          </div>
+
+          <div class="champ">
+            <label for="message-auteur">Créateur du message</label>
+            <input
+              type="text"
+              id="message-auteur"
+              name="auteur"
+              required
+              placeholder="Ex. : M. le Principal"
+            />
+          </div>
+
+          <div class="champ__actions">
+            <button type="submit" class="btn btn--primaire" id="btn-enregistrer">
+              Enregistrer
+            </button>
+            <button type="button" class="btn btn--secondaire" id="btn-annuler">
+              Annuler
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Liste des messages existants -->
+      <section>
+        <h2 style="font-size: 1.1rem; color: var(--bleu-france); margin-bottom: 1rem;">
+          Messages existants
+        </h2>
+        <div id="liste-admin" class="liste-admin"></div>
+        <div id="aucun-admin" class="aucun-message" style="display: none;">
+          Aucun message enregistré.
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script>
+    /* ============================================================
+       STOCKAGE — à remplacer par votre base de données plus tard
+       ============================================================ */
+
+    const CLE_STOCKAGE = 'messages_college_direction';
+
+    /**
+     * Charge les messages depuis le localStorage.
+     * ➜ Remplacez cette fonction par un appel à votre API/BDD.
+     */
+    function chargerMessages() {
+      const brut = localStorage.getItem(CLE_STOCKAGE);
+      if (!brut) return [];
+      try {
+        return JSON.parse(brut);
+      } catch {
+        return [];
+      }
+    }
+
+    /**
+     * Sauvegarde les messages dans le localStorage.
+     * ➜ Remplacez cette fonction par un appel à votre API/BDD.
+     */
+    function sauvegarderMessages(messages) {
+      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(messages));
+    }
+
+    /* ============================================================
+       OUTILS
+       ============================================================ */
+
+    function formaterDate(iso) {
+      const d = new Date(iso);
+      return d.toLocaleDateString('fr-FR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+      });
+    }
+
+    function echapperHTML(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    /* ============================================================
+       AFFICHAGE PUBLIC
+       ============================================================ */
+
+    function afficherMessagesPublics() {
+      const messages = chargerMessages();
+      const grille = document.getElementById('grille-messages');
+      const aucun = document.getElementById('aucun-message');
+
+      grille.innerHTML = '';
+
+      if (messages.length === 0) {
+        aucun.style.display = 'block';
+        return;
+      }
+
+      aucun.style.display = 'none';
+
+      // Tri du plus récent au plus ancien
+      messages
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .forEach((msg) => {
+          const carte = document.createElement('article');
+          carte.className = 'carte-message';
+          carte.setAttribute('tabindex', '0');
+          carte.setAttribute('role', 'button');
+          carte.setAttribute('aria-expanded', 'false');
+
+          carte.innerHTML = `
+            <div class="carte-message__entete">
+              <span>Message</span>
+              <span class="carte-message__date">${formaterDate(msg.date)}</span>
+            </div>
+            <div class="carte-message__corps">
+              <h2 class="carte-message__titre">${echapperHTML(msg.titre)}</h2>
+              <p class="carte-message__extrait">${echapperHTML(msg.contenu)}</p>
+              <div class="carte-message__auteur">
+                Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
+              </div>
+            </div>
+          `;
+
+          // Bascule l'affichage du créateur au clic
+          const basculer = () => {
+            const ouverte = carte.classList.toggle('ouverte');
+            carte.setAttribute('aria-expanded', ouverte ? 'true' : 'false');
+          };
+
+          carte.addEventListener('click', basculer);
+          carte.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              basculer();
+            }
+          });
+
+          grille.appendChild(carte);
+        });
+    }
+
+    /* ============================================================
+       ADMINISTRATION
+       ============================================================ */
+
+    function afficherListeAdmin() {
+      const messages = chargerMessages();
+      const liste = document.getElementById('liste-admin');
+      const aucun = document.getElementById('aucun-admin');
+
+      liste.innerHTML = '';
+
+      if (messages.length === 0) {
+        aucun.style.display = 'block';
+        return;
+      }
+
+      aucun.style.display = 'none';
+
+      messages
+        .slice()
+        .sort((a, b) => new Date(b.date) - new Date(a.date))
+        .forEach((msg) => {
+          const ligne = document.createElement('div');
+          ligne.className = 'ligne-admin';
+
+          ligne.innerHTML = `
+            <div class="ligne-admin__infos">
+              <div class="ligne-admin__titre">${echapperHTML(msg.titre)}</div>
+              <div class="ligne-admin__meta">
+                Par ${echapperHTML(msg.auteur)} · ${formaterDate(msg.date)}
+              </div>
+            </div>
+            <div class="ligne-admin__actions">
+              <button class="btn btn--secondaire btn--petit" data-action="modifier" data-id="${msg.id}">
+                Modifier
+              </button>
+              <button class="btn btn--danger btn--petit" data-action="supprimer" data-id="${msg.id}">
+                Supprimer
+              </button>
+            </div>
+          `;
+
+          liste.appendChild(ligne);
+        });
+    }
+
+    // Réinitialise le formulaire
+    function reinitialiserFormulaire() {
+      document.getElementById('formulaire-message').reset();
+      document.getElementById('message-id').value = '';
+      document.getElementById('formulaire-titre').textContent = 'Ajouter un message';
+      document.getElementById('btn-enregistrer').textContent = 'Enregistrer';
+    }
+
+    // Gère la soumission du formulaire (création ou modification)
+    function gererSoumission(e) {
+      e.preventDefault();
+
+      const id = document.getElementById('message-id').value;
+      const titre = document.getElementById('message-titre').value.trim();
+      const contenu = document.getElementById('message-contenu').value.trim();
+      const auteur = document.getElementById('message-auteur').value.trim();
+
+      if (!titre || !contenu || !auteur) {
+        alert('Merci de remplir tous les champs.');
+        return;
+      }
+
+      let messages = chargerMessages();
+
+      if (id) {
+        // Modification
+        const index = messages.findIndex((m) => m.id === id);
+        if (index !== -1) {
+          messages[index] = {
+            ...messages[index],
+            titre,
+            contenu,
+            auteur
+            // La date de création est conservée
+          };
+        }
+      } else {
+        // Création
+        messages.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          titre,
+          contenu,
+          auteur,
+          date: new Date().toISOString()
+        });
+      }
+
+      sauvegarderMessages(messages);
+      reinitialiserFormulaire();
+      afficherListeAdmin();
+      afficherMessagesPublics(); // met à jour l'affichage public
+    }
+
+    // Gère les clics dans la liste admin (modifier / supprimer)
+    function gererClicListeAdmin(e) {
+      const bouton = e.target.closest('button[data-action]');
+      if (!bouton) return;
+
+      const action = bouton.dataset.action;
+      const id = bouton.dataset.id;
+
+      if (action === 'supprimer') {
+        if (!confirm('Supprimer définitivement ce message ?')) return;
+        const messages = chargerMessages().filter((m) => m.id !== id);
+        sauvegarderMessages(messages);
+        afficherListeAdmin();
+        afficherMessagesPublics();
+      }
+
+      if (action === 'modifier') {
+        const messages = chargerMessages();
+        const msg = messages.find((m) => m.id === id);
+        if (!msg) return;
+
+        document.getElementById('message-id').value = msg.id;
+        document.getElementById('message-titre').value = msg.titre;
+        document.getElementById('message-contenu').value = msg.contenu;
+        document.getElementById('message-auteur').value = msg.auteur;
+        document.getElementById('formulaire-titre').textContent = 'Modifier le message';
+        document.getElementById('btn-enregistrer').textContent = 'Mettre à jour';
+
+        // Remonte vers le formulaire
+        document.querySelector('.formulaire-message').scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    /* ============================================================
+       ROUTAGE /admin
+       ============================================================ */
+
+    function estPageAdmin() {
+      return (
+        window.location.pathname.toLowerCase().includes('/admin') ||
+        window.location.hash === '#admin'
+      );
+    }
+
+    function basculerVue() {
+      const admin = estPageAdmin();
+      document.getElementById('vue-publique').style.display = admin ? 'none' : 'block';
+      document.getElementById('vue-admin').style.display = admin ? 'block' : 'none';
+
+      if (admin) {
+        afficherListeAdmin();
+      } else {
+        afficherMessagesPublics();
+      }
+    }
+
+    /* ============================================================
+       INITIALISATION
+       ============================================================ */
+
+    document.addEventListener('DOMContentLoaded', () => {
+      basculerVue();
+
+      // Formulaire admin
+      document.getElementById('formulaire-message')
+        .addEventListener('submit', gererSoumission);
+
+      // Bouton annuler
+      document.getElementById('btn-annuler')
+        .addEventListener('click', reinitialiserFormulaire);
+
+      // Liste admin (délégation d'événements)
+      document.getElementById('liste-admin')
+        .addEventListener('click', gererClicListeAdmin);
+
+      // Lien retour depuis l'admin
+      document.getElementById('lien-retour')
+        .addEventListener('click', (e) => {
+          e.preventDefault();
+          // Si on est sur /admin, on redirige vers la racine
+          if (window.location.pathname.toLowerCase().includes('/admin')) {
+            window.location.href = '../';
+          } else {
+            window.location.hash = '';
+            basculerVue();
+          }
+        });
+    });
+
+    // Réagit aux changements de hash (ex. #admin)
+    window.addEventListener('hashchange', basculerVue);
+  </script>
+
+</body>
+</html>
