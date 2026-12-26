@@ -1,434 +1,717 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Messages du collège — Éducation nationale</title>
-  <link rel="stylesheet" href="style.css" />
-</head>
-<body>
-
-  <!-- ============================================================
-       VUE PUBLIQUE (écran principal)
-       ============================================================ -->
-  <div id="vue-publique">
-
-    <header class="entete">
-      <div class="entete__inner">
-        <div class="bloc-marque">
-          <div class="bloc-marque__logo" aria-hidden="true">RF</div>
-          <div class="bloc-marque__texte">
-            <div class="bloc-marque__nom">République française</div>
-            <div class="bloc-marque__devise">Liberté · Égalité · Fraternité</div>
-          </div>
-        </div>
-        <div class="entete__titre">Messages du collège</div>
-      </div>
-    </header>
-
-    <main class="conteneur">
-      <h1 class="titre-page">Derniers messages</h1>
-      <p class="sous-titre-page">
-        Informations à destination de la communauté éducative.
-      </p>
-
-      <!-- Message d'information DSFR avec ! encadré -->
-      <div class="message-info" role="status">
-        <span class="message-info__icone" aria-hidden="true">!</span>
-        <p>
-          Cliquez sur une carte pour afficher le créateur du message.
-        </p>
-      </div>
-
-      <!-- Grille des messages -->
-      <div id="grille-messages" class="grille-messages"></div>
-      <div id="aucun-message" class="aucun-message" style="display: none;">
-        Aucun message pour le moment.
-      </div>
-    </main>
-
-  </div>
-
-  <!-- ============================================================
-       VUE ADMINISTRATION (/admin)
-       ============================================================ -->
-  <div id="vue-admin" style="display: none;">
-
-    <header class="admin-entete">
-      <div class="admin-entete__titre">Panneau d'administration</div>
-      <a class="admin-entete__lien" href="#" id="lien-retour">← Retour au site</a>
-    </header>
-
-    <main class="admin-conteneur">
-
-      <!-- Formulaire de création / modification -->
-      <section class="formulaire-message">
-        <h2 id="formulaire-titre">Ajouter un message</h2>
-
-        <form id="formulaire-message">
-          <input type="hidden" id="message-id" value="" />
-
-          <div class="champ">
-            <label for="message-titre">Titre du message</label>
-            <input
-              type="text"
-              id="message-titre"
-              name="titre"
-              required
-              placeholder="Ex. : Réunion parents-professeurs"
-            />
-          </div>
-
-          <div class="champ">
-            <label for="message-contenu">Contenu</label>
-            <textarea
-              id="message-contenu"
-              name="contenu"
-              required
-              placeholder="Rédigez ici le contenu du message…"
-            ></textarea>
-          </div>
-
-          <div class="champ">
-            <label for="message-auteur">Créateur du message</label>
-            <input
-              type="text"
-              id="message-auteur"
-              name="auteur"
-              required
-              placeholder="Ex. : M. le Principal"
-            />
-          </div>
-
-          <div class="champ__actions">
-            <button type="submit" class="btn btn--primaire" id="btn-enregistrer">
-              Enregistrer
-            </button>
-            <button type="button" class="btn btn--secondaire" id="btn-annuler">
-              Annuler
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Liste des messages existants -->
-      <section>
-        <h2 style="font-size: 1.2rem; color: var(--bleu-france); margin-bottom: 1rem;">
-          Messages existants
-        </h2>
-        <div id="liste-admin" class="liste-admin"></div>
-        <div id="aucun-admin" class="aucun-message" style="display: none;">
-          Aucun message enregistré.
-        </div>
-      </section>
-
-    </main>
-
-  </div>
-
-  <script>
-    /* ============================================================
-       STOCKAGE — à remplacer par votre base de données plus tard
-       ============================================================ */
-
-    const CLE_STOCKAGE = 'messages_college_direction';
-
-    /**
-     * Charge les messages depuis le localStorage.
-     * ➜ Remplacez cette fonction par un appel à votre API/BDD.
-     */
-    function chargerMessages() {
-      const brut = localStorage.getItem(CLE_STOCKAGE);
-      if (!brut) return [];
-      try {
-        return JSON.parse(brut);
-      } catch {
-        return [];
-      }
-    }
-
-    /**
-     * Sauvegarde les messages dans le localStorage.
-     * ➜ Remplacez cette fonction par un appel à votre API/BDD.
-     */
-    function sauvegarderMessages(messages) {
-      localStorage.setItem(CLE_STOCKAGE, JSON.stringify(messages));
-    }
-
-    /* ============================================================
-       OUTILS
-       ============================================================ */
-
-    function formaterDate(iso) {
-      const d = new Date(iso);
-      return d.toLocaleDateString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
-    }
-
-    function echapperHTML(str) {
-      const div = document.createElement('div');
-      div.textContent = str;
-      return div.innerHTML;
-    }
-
-    /* ============================================================
-       AFFICHAGE PUBLIC
-       ============================================================ */
-
-    function afficherMessagesPublics() {
-      const messages = chargerMessages();
-      const grille = document.getElementById('grille-messages');
-      const aucun = document.getElementById('aucun-message');
-
-      grille.innerHTML = '';
-
-      if (messages.length === 0) {
-        aucun.style.display = 'block';
-        return;
-      }
-
-      aucun.style.display = 'none';
-
-      // Tri du plus récent au plus ancien
-      messages
-        .slice()
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .forEach((msg) => {
-          const carte = document.createElement('article');
-          carte.className = 'carte-message';
-          carte.setAttribute('tabindex', '0');
-          carte.setAttribute('role', 'button');
-          carte.setAttribute('aria-expanded', 'false');
-
-          carte.innerHTML = `
-            <div class="carte-message__entete">
-              <span>Communication officielle</span>
-              <span class="carte-message__date">${formaterDate(msg.date)}</span>
-            </div>
-            <div class="carte-message__corps">
-              <div class="carte-message__ligne-titre">
-                <span class="cadre-exclamation" aria-hidden="true">!</span>
-                <h2 class="carte-message__titre">${echapperHTML(msg.titre)}</h2>
-              </div>
-              <p class="carte-message__extrait">${echapperHTML(msg.contenu)}</p>
-              <div class="carte-message__auteur">
-                Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
-              </div>
-            </div>
-          `;
-
-          // Bascule l'affichage du créateur au clic
-          const basculer = () => {
-            const ouverte = carte.classList.toggle('ouverte');
-            carte.setAttribute('aria-expanded', ouverte ? 'true' : 'false');
-          };
-
-          carte.addEventListener('click', basculer);
-          carte.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              basculer();
-            }
-          });
-
-          grille.appendChild(carte);
-        });
-    }
-
-    /* ============================================================
-       ADMINISTRATION
-       ============================================================ */
-
-    function afficherListeAdmin() {
-      const messages = chargerMessages();
-      const liste = document.getElementById('liste-admin');
-      const aucun = document.getElementById('aucun-admin');
-
-      liste.innerHTML = '';
-
-      if (messages.length === 0) {
-        aucun.style.display = 'block';
-        return;
-      }
-
-      aucun.style.display = 'none';
-
-      messages
-        .slice()
-        .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .forEach((msg) => {
-          const ligne = document.createElement('div');
-          ligne.className = 'ligne-admin';
-
-          ligne.innerHTML = `
-            <div class="ligne-admin__infos">
-              <div class="ligne-admin__titre">${echapperHTML(msg.titre)}</div>
-              <div class="ligne-admin__meta">
-                Par ${echapperHTML(msg.auteur)} · ${formaterDate(msg.date)}
-              </div>
-            </div>
-            <div class="ligne-admin__actions">
-              <button class="btn btn--secondaire btn--petit" data-action="modifier" data-id="${msg.id}">
-                Modifier
-              </button>
-              <button class="btn btn--danger btn--petit" data-action="supprimer" data-id="${msg.id}">
-                Supprimer
-              </button>
-            </div>
-          `;
-
-          liste.appendChild(ligne);
-        });
-    }
-
-    // Réinitialise le formulaire
-    function reinitialiserFormulaire() {
-      document.getElementById('formulaire-message').reset();
-      document.getElementById('message-id').value = '';
-      document.getElementById('formulaire-titre').textContent = 'Ajouter un message';
-      document.getElementById('btn-enregistrer').textContent = 'Enregistrer';
-    }
-
-    // Gère la soumission du formulaire (création ou modification)
-    function gererSoumission(e) {
-      e.preventDefault();
-
-      const id = document.getElementById('message-id').value;
-      const titre = document.getElementById('message-titre').value.trim();
-      const contenu = document.getElementById('message-contenu').value.trim();
-      const auteur = document.getElementById('message-auteur').value.trim();
-
-      if (!titre || !contenu || !auteur) {
-        alert('Merci de remplir tous les champs.');
-        return;
-      }
-
-      let messages = chargerMessages();
-
-      if (id) {
-        // Modification
-        const index = messages.findIndex((m) => m.id === id);
-        if (index !== -1) {
-          messages[index] = {
-            ...messages[index],
-            titre,
-            contenu,
-            auteur
-            // La date de création est conservée
-          };
-        }
-      } else {
-        // Création
-        messages.push({
-          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          titre,
-          contenu,
-          auteur,
-          date: new Date().toISOString()
-        });
-      }
-
-      sauvegarderMessages(messages);
-      reinitialiserFormulaire();
-      afficherListeAdmin();
-      afficherMessagesPublics(); // met à jour l'affichage public
-    }
-
-    // Gère les clics dans la liste admin (modifier / supprimer)
-    function gererClicListeAdmin(e) {
-      const bouton = e.target.closest('button[data-action]');
-      if (!bouton) return;
-
-      const action = bouton.dataset.action;
-      const id = bouton.dataset.id;
-
-      if (action === 'supprimer') {
-        if (!confirm('Supprimer définitivement ce message ?')) return;
-        const messages = chargerMessages().filter((m) => m.id !== id);
-        sauvegarderMessages(messages);
-        afficherListeAdmin();
-        afficherMessagesPublics();
-      }
-
-      if (action === 'modifier') {
-        const messages = chargerMessages();
-        const msg = messages.find((m) => m.id === id);
-        if (!msg) return;
-
-        document.getElementById('message-id').value = msg.id;
-        document.getElementById('message-titre').value = msg.titre;
-        document.getElementById('message-contenu').value = msg.contenu;
-        document.getElementById('message-auteur').value = msg.auteur;
-        document.getElementById('formulaire-titre').textContent = 'Modifier le message';
-        document.getElementById('btn-enregistrer').textContent = 'Mettre à jour';
-
-        // Remonte vers le formulaire
-        document.querySelector('.formulaire-message').scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-
-    /* ============================================================
-       ROUTAGE /admin
-       ============================================================ */
-
-    function estPageAdmin() {
-      return (
-        window.location.pathname.toLowerCase().includes('/admin') ||
-        window.location.hash === '#admin'
-      );
-    }
-
-    function basculerVue() {
-      const admin = estPageAdmin();
-      document.getElementById('vue-publique').style.display = admin ? 'none' : 'block';
-      document.getElementById('vue-admin').style.display = admin ? 'block' : 'none';
-
-      if (admin) {
-        afficherListeAdmin();
-      } else {
-        afficherMessagesPublics();
-      }
-    }
-
-    /* ============================================================
-       INITIALISATION
-       ============================================================ */
-
-    document.addEventListener('DOMContentLoaded', () => {
-      basculerVue();
-
-      // Formulaire admin
-      document.getElementById('formulaire-message')
-        .addEventListener('submit', gererSoumission);
-
-      // Bouton annuler
-      document.getElementById('btn-annuler')
-        .addEventListener('click', reinitialiserFormulaire);
-
-      // Liste admin (délégation d'événements)
-      document.getElementById('liste-admin')
-        .addEventListener('click', gererClicListeAdmin);
-
-      // Lien retour depuis l'admin
-      document.getElementById('lien-retour')
-        .addEventListener('click', (e) => {
-          e.preventDefault();
-          // Si on est sur /admin, on redirige vers la racine
-          if (window.location.pathname.toLowerCase().includes('/admin')) {
-            window.location.href = '../';
-          } else {
-            window.location.hash = '';
-            basculerVue();
-          }
-        });
-    });
-
-    // Réagit aux changements de hash (ex. #admin)
-    window.addEventListener('hashchange', basculerVue);
-  </script>
-
-</body>
-</html>
+/* ============================================================
+   style.css — Collège Romain Rolland (Dijon)
+   Charte Éducation nationale / DSFR
+   Bleu France #000091 · Rouge Marianne #E1000F
+   ============================================================ */
+
+/* --- Police Marianne (fichiers officiels DSFR) --- */
+@font-face {
+  font-family: 'Marianne';
+  src: url('https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.12.1/dist/fonts/Marianne-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Marianne';
+  src: url('https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.12.1/dist/fonts/Marianne-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Marianne';
+  src: url('https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.12.1/dist/fonts/Marianne-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Marianne';
+  src: url('https://cdn.jsdelivr.net/npm/@gouvfr/dsfr@1.12.1/dist/fonts/Marianne-RegularItalic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* --- Variables --- */
+:root {
+  --bleu-france: #000091;
+  --bleu-france-hover: #1212ff;
+  --bleu-france-active: #2323ff;
+
+  --rouge-marianne: #e1000f;
+  --rouge-marianne-hover: #f93f42;
+  --rouge-marianne-active: #f95a5c;
+
+  --success: #18753c;
+  --warning: #b34000;
+  --error: #ce0500;
+
+  --grey-50: #f6f6f6;
+  --grey-100: #ededed;
+  --grey-200: #e3e3fd;
+  --grey-300: #cacaca;
+  --grey-600: #6a6a6a;
+  --grey-900: #1e1e1e;
+
+  --texte: #1e1e1e;
+  --texte-secondaire: #6a6a6a;
+  --fond: #ffffff;
+  --fond-gris: #f6f6f6;
+
+  --info: #0063cb;
+  --info-fond: #e8edff;
+  --info-bordure: #000091;
+
+  --rayon: 0.25rem;
+  --ombre: 0 2px 8px rgba(0, 0, 145, 0.08);
+  --ombre-survol: 0 6px 16px rgba(0, 0, 145, 0.14);
+  --transition: 0.2s ease;
+}
+
+/* --- Base --- */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: 'Marianne', Arial, sans-serif;
+  color: var(--texte);
+  background-color: var(--fond-gris);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  border-top: 4px solid var(--bleu-france);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--bleu-france); text-decoration: underline; text-underline-offset: 0.15em; }
+a:hover { color: var(--bleu-france-hover); }
+
+/* ============================================================
+   EN-TÊTE
+   ============================================================ */
+.entete {
+  background-color: var(--fond);
+  border-bottom: 2px solid var(--bleu-france);
+  padding: 1.1rem 1.5rem;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+}
+.entete__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.bloc-marque { display: flex; align-items: center; gap: 0.85rem; }
+.bloc-marque__logo {
+  width: 46px; height: 46px;
+  background: var(--bleu-france);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 1.25rem; letter-spacing: 0.02em;
+  border-radius: var(--rayon);
+  flex-shrink: 0;
+  position: relative;
+}
+.bloc-marque__logo::after {
+  content: "";
+  position: absolute; bottom: -4px; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(to right,
+    var(--bleu-france) 0%, var(--bleu-france) 33%,
+    #ffffff 33%, #ffffff 66%,
+    var(--rouge-marianne) 66%, var(--rouge-marianne) 100%);
+  border-radius: 2px;
+}
+.bloc-marque__texte { line-height: 1.25; }
+.bloc-marque__nom {
+  font-weight: 700; font-size: 1.05rem;
+  color: var(--bleu-france); letter-spacing: -0.01em;
+}
+.bloc-marque__devise {
+  font-size: 0.72rem; color: var(--texte-secondaire);
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.entete__titre {
+  font-size: 1.3rem; font-weight: 700;
+  color: var(--bleu-france); letter-spacing: -0.01em;
+}
+
+/* ============================================================
+   CONTENU PRINCIPAL
+   ============================================================ */
+.conteneur {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 3rem;
+  flex: 1;
+  width: 100%;
+}
+.titre-page {
+  font-size: 2rem; font-weight: 700;
+  color: var(--bleu-france); letter-spacing: -0.02em;
+  line-height: 1.2; margin-bottom: 0.35rem;
+}
+.sous-titre-page {
+  color: var(--texte-secondaire);
+  margin-bottom: 1.75rem; font-size: 1rem;
+}
+
+/* ============================================================
+   MESSAGE D'INFORMATION (fr-alert) avec ! encadré
+   ============================================================ */
+.message-info {
+  display: flex; align-items: center; gap: 0.9rem;
+  background-color: var(--info-fond);
+  border-left: 4px solid var(--info-bordure);
+  padding: 1rem 1.25rem;
+  margin-bottom: 2rem;
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  font-size: 0.95rem; color: var(--texte);
+  box-shadow: 0 1px 2px rgba(0, 0, 145, 0.05);
+}
+.message-info__icone {
+  width: 28px; height: 28px;
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bleu-france);
+  background-color: #ffffff;
+  color: var(--bleu-france);
+  font-weight: 800; font-size: 1.05rem;
+  border-radius: var(--rayon);
+  line-height: 1;
+}
+.message-info p { margin: 0; font-weight: 500; }
+
+/* ============================================================
+   GRILLE + CARTES MESSAGE
+   ============================================================ */
+.grille-messages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 1.4rem;
+}
+
+.carte-message {
+  background: var(--fond);
+  border: 1px solid #d7d7f5;
+  border-top: 4px solid var(--bleu-france);
+  border-radius: var(--rayon);
+  box-shadow: var(--ombre);
+  transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+  cursor: pointer;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.carte-message:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--ombre-survol);
+  border-color: var(--bleu-france);
+}
+.carte-message:focus-visible { outline: 2px solid var(--bleu-france); outline-offset: 2px; }
+.carte-message.ouverte { border-color: var(--bleu-france); box-shadow: var(--ombre-survol); }
+
+.carte-message__entete {
+  background-color: var(--grey-200);
+  color: var(--bleu-france);
+  padding: 0.55rem 1rem;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid #d7d7f5;
+}
+.carte-message__date {
+  font-weight: 500; font-size: 0.72rem;
+  color: var(--bleu-france); opacity: 0.85;
+  white-space: nowrap;
+}
+
+.carte-message__corps {
+  padding: 1.15rem 1.15rem 1rem;
+  display: flex; flex-direction: column;
+  flex: 1;
+}
+.carte-message__ligne-titre {
+  display: flex; align-items: flex-start; gap: 0.75rem;
+  margin-bottom: 0.65rem;
+}
+.cadre-exclamation {
+  width: 34px; height: 34px;
+  flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 2px solid var(--bleu-france);
+  background-color: #ffffff;
+  color: var(--bleu-france);
+  font-weight: 800; font-size: 1.2rem; line-height: 1;
+  border-radius: var(--rayon);
+  box-shadow: inset 0 0 0 1px var(--grey-200);
+}
+.carte-message__titre {
+  font-size: 1.08rem; font-weight: 700;
+  color: var(--bleu-france); line-height: 1.3;
+  margin: 0; padding-top: 0.15rem;
+}
+
+.carte-message__extrait {
+  color: var(--texte-secondaire);
+  font-size: 0.92rem;
+  margin-bottom: 0.75rem;
+}
+.carte-message__complet {
+  display: none;
+  font-size: 0.94rem;
+  color: var(--texte);
+  margin-bottom: 0.75rem;
+}
+.carte-message.ouverte .carte-message__complet { display: block; }
+.carte-message.ouverte .carte-message__extrait { display: none; }
+
+/* Mise en forme du contenu riche */
+.carte-message__complet p { margin-bottom: 0.6rem; }
+.carte-message__complet p:last-child { margin-bottom: 0; }
+.carte-message__complet h3 {
+  font-size: 1rem; color: var(--bleu-france);
+  margin: 0.7rem 0 0.35rem;
+}
+.carte-message__complet ul,
+.carte-message__complet ol {
+  padding-left: 1.3rem; margin-bottom: 0.6rem;
+}
+.carte-message__complet li { margin-bottom: 0.2rem; }
+.carte-message__complet a { color: var(--bleu-france); word-break: break-word; }
+
+.carte-message__auteur {
+  font-size: 0.85rem; color: var(--texte);
+  background-color: var(--info-fond);
+  border-left: 3px solid var(--bleu-france);
+  padding: 0.55rem 0.75rem;
+  border-radius: 0 var(--rayon) var(--rayon) 0;
+  margin-top: 0.25rem;
+  display: none;
+}
+.carte-message.ouverte .carte-message__auteur {
+  display: block;
+  animation: apparition 0.2s ease;
+}
+.carte-message__auteur strong { color: var(--bleu-france); }
+
+.carte-message__pied {
+  padding: 0.55rem 1rem;
+  border-top: 1px solid var(--grey-200);
+  background: var(--grey-50);
+  text-align: center;
+}
+.carte-message__indice {
+  font-size: 0.78rem; font-weight: 600;
+  color: var(--bleu-france); letter-spacing: 0.02em;
+}
+
+@keyframes apparition {
+  from { opacity: 0; transform: translateY(-3px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Badges de type de message */
+.badge-type {
+  display: inline-flex; align-items: center;
+  padding: 0.15rem 0.55rem;
+  font-size: 0.68rem; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.badge--info      { background: #e8edff; color: #0063cb; border-color: #b3c7ff; }
+.badge--important { background: #fff4e6; color: #b34000; border-color: #ffd7b3; }
+.badge--urgent    { background: #ffe9e6; color: #ce0500; border-color: #ffb3ab; }
+
+/* État "aucun message" */
+.aucun-message {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--texte-secondaire);
+  background: var(--fond);
+  border-radius: var(--rayon);
+  border: 1px dashed var(--bleu-france);
+  font-size: 0.95rem;
+}
+
+/* ============================================================
+   BOUTONS (fr-btn)
+   ============================================================ */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  gap: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  font-family: inherit; font-size: 0.92rem; font-weight: 500;
+  border-radius: var(--rayon);
+  border: 1px solid transparent;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color var(--transition), color var(--transition), box-shadow var(--transition);
+  line-height: 1.2;
+}
+.btn:focus-visible { outline: 2px solid var(--bleu-france); outline-offset: 2px; }
+.btn--primaire { background-color: var(--bleu-france); color: #fff; }
+.btn--primaire:hover { background-color: var(--bleu-france-hover); color: #fff; }
+.btn--primaire:active { background-color: var(--bleu-france-active); }
+.btn--secondaire {
+  background-color: #fff; color: var(--bleu-france);
+  border-color: var(--bleu-france);
+}
+.btn--secondaire:hover { background-color: var(--grey-200); color: var(--bleu-france); }
+.btn--danger { background-color: var(--rouge-marianne); color: #fff; }
+.btn--danger:hover { background-color: var(--rouge-marianne-hover); color: #fff; }
+.btn--danger:active { background-color: var(--rouge-marianne-active); }
+.btn--petit { padding: 0.4rem 0.8rem; font-size: 0.82rem; }
+
+/* ============================================================
+   PANNEAU ADMIN
+   ============================================================ */
+.admin-entete {
+  background-color: var(--bleu-france);
+  color: #fff;
+  padding: 1rem 1.5rem;
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 0.75rem;
+  border-bottom: 3px solid var(--rouge-marianne);
+}
+.admin-entete__gauche { line-height: 1.25; }
+.admin-entete__titre { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.01em; }
+.admin-entete__sous-titre { font-size: 0.78rem; opacity: 0.85; }
+.admin-entete__actions { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.admin-entete__lien {
+  color: #fff; font-size: 0.88rem;
+  text-decoration: underline; text-underline-offset: 0.15em;
+  background: none; border: none; cursor: pointer;
+  font-family: inherit; padding: 0;
+}
+.admin-entete__lien:hover { color: var(--grey-200); }
+
+.admin-conteneur {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  width: 100%;
+}
+
+.admin-grille {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(260px, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  margin-bottom: 2.5rem;
+}
+
+/* --- Formulaire --- */
+.formulaire-message {
+  background: var(--fond);
+  border: 1px solid #d7d7f5;
+  border-top: 4px solid var(--bleu-france);
+  border-radius: var(--rayon);
+  padding: 1.5rem;
+  box-shadow: var(--ombre);
+}
+.formulaire-message__entete {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.75rem; flex-wrap: wrap;
+  margin-bottom: 1.25rem; padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--grey-200);
+}
+.formulaire-message__entete h2 {
+  font-size: 1.2rem; font-weight: 700;
+  color: var(--bleu-france);
+  margin: 0; padding: 0; border: none;
+}
+.formulaire-message__statut {
+  font-size: 0.78rem; color: var(--texte-secondaire);
+  background: var(--grey-50);
+  border: 1px solid var(--grey-200);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.champ { margin-bottom: 1.1rem; }
+.champ label {
+  display: block;
+  font-size: 0.88rem; font-weight: 700;
+  margin-bottom: 0.35rem; color: var(--texte);
+}
+.champ label .requis { color: var(--rouge-marianne); margin-left: 0.15rem; }
+
+.champ input[type="text"],
+.champ input[type="password"],
+.champ select,
+.champ textarea {
+  width: 100%;
+  padding: 0.65rem 0.85rem;
+  font-family: inherit; font-size: 0.95rem;
+  color: var(--texte);
+  background-color: var(--fond);
+  border: 1px solid var(--grey-300);
+  border-radius: var(--rayon);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.champ select { cursor: pointer; }
+.champ input:focus,
+.champ select:focus,
+.champ textarea:focus {
+  outline: none;
+  border-color: var(--bleu-france);
+  box-shadow: 0 0 0 3px rgba(0, 0, 145, 0.15);
+}
+.champ input.en-erreur,
+.champ select.en-erreur {
+  border-color: var(--rouge-marianne);
+  box-shadow: 0 0 0 3px rgba(225, 0, 15, 0.12);
+}
+
+.champ__ligne-info {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  gap: 0.5rem; margin-top: 0.3rem;
+}
+.champ__aide {
+  font-size: 0.8rem; color: var(--texte-secondaire);
+  margin-top: 0.3rem; line-height: 1.35;
+}
+.champ__compteur {
+  font-size: 0.78rem; color: var(--texte-secondaire);
+  white-space: nowrap; margin-top: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.champ__compteur.depasse { color: var(--rouge-marianne); font-weight: 700; }
+.champ__erreur {
+  font-size: 0.82rem; color: var(--rouge-marianne);
+  margin-top: 0.35rem; font-weight: 500;
+}
+
+.champ__actions {
+  display: flex; gap: 0.75rem; flex-wrap: wrap;
+  margin-top: 1rem; padding-top: 1rem;
+  border-top: 1px solid var(--grey-200);
+}
+
+/* ============================================================
+   ÉDITEUR DE TEXTE RICHE
+   ============================================================ */
+.editeur {
+  border: 1px solid var(--grey-300);
+  border-radius: var(--rayon);
+  background: var(--fond);
+  overflow: hidden;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.editeur:focus-within {
+  border-color: var(--bleu-france);
+  box-shadow: 0 0 0 3px rgba(0, 0, 145, 0.15);
+}
+.editeur.en-erreur {
+  border-color: var(--rouge-marianne);
+  box-shadow: 0 0 0 3px rgba(225, 0, 15, 0.12);
+}
+
+.editeur__barre {
+  display: flex; flex-wrap: wrap; align-items: center;
+  gap: 0.15rem;
+  padding: 0.4rem 0.5rem;
+  background: var(--grey-50);
+  border-bottom: 1px solid var(--grey-200);
+}
+.editeur__btn {
+  min-width: 34px; height: 34px;
+  padding: 0 0.5rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  font-family: inherit; font-size: 0.9rem; font-weight: 700;
+  color: var(--bleu-france);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--rayon);
+  cursor: pointer;
+  transition: background-color var(--transition), color var(--transition);
+}
+.editeur__btn:hover { background: var(--grey-200); }
+.editeur__btn.actif {
+  background: var(--bleu-france);
+  color: #fff;
+}
+.editeur__btn:focus-visible {
+  outline: 2px solid var(--bleu-france);
+  outline-offset: 1px;
+}
+.editeur__btn svg { display: block; }
+.editeur__sep {
+  width: 1px; height: 22px;
+  background: var(--grey-300);
+  margin: 0 0.35rem;
+}
+
+.editeur__zone {
+  position: relative;
+  min-height: 170px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 0.85rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  outline: none;
+  word-break: break-word;
+}
+.editeur__zone.est-vide::before {
+  content: attr(data-placeholder);
+  position: absolute;
+  top: 0.85rem; left: 1rem;
+  color: var(--texte-secondaire);
+  pointer-events: none;
+}
+.editeur__zone h3 {
+  font-size: 1.1rem; color: var(--bleu-france);
+  margin: 0.75rem 0 0.4rem;
+}
+.editeur__zone p { margin-bottom: 0.6rem; }
+.editeur__zone ul,
+.editeur__zone ol { padding-left: 1.4rem; margin-bottom: 0.6rem; }
+.editeur__zone li { margin-bottom: 0.2rem; }
+.editeur__zone a { color: var(--bleu-france); }
+
+/* ============================================================
+   APERÇU EN DIRECT
+   ============================================================ */
+.apercu-section { position: sticky; top: 1rem; }
+.apercu-section__titre {
+  font-size: 1rem; font-weight: 700;
+  color: var(--bleu-france);
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--grey-200);
+}
+.apercu-carte { cursor: default; }
+.apercu-carte:hover {
+  transform: none;
+  box-shadow: var(--ombre);
+  border-color: #d7d7f5;
+}
+
+/* ============================================================
+   LISTE ADMIN
+   ============================================================ */
+.liste-section__titre {
+  font-size: 1.15rem; font-weight: 700;
+  color: var(--bleu-france);
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--grey-200);
+}
+.liste-admin {
+  display: flex; flex-direction: column; gap: 0.85rem;
+}
+.ligne-admin {
+  background: var(--fond);
+  border: 1px solid #d7d7f5;
+  border-left: 4px solid var(--bleu-france);
+  border-radius: var(--rayon);
+  padding: 1rem 1.25rem;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 1rem; flex-wrap: wrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 145, 0.05);
+}
+.ligne-admin__infos { flex: 1; min-width: 200px; }
+.ligne-admin__entete {
+  display: flex; align-items: center; gap: 0.5rem;
+  flex-wrap: wrap; margin-bottom: 0.25rem;
+}
+.ligne-admin__titre {
+  font-weight: 700; color: var(--bleu-france); font-size: 1rem;
+}
+.ligne-admin__meta {
+  font-size: 0.82rem; color: var(--texte-secondaire);
+}
+.ligne-admin__actions { display: flex; gap: 0.5rem; }
+
+/* ============================================================
+   CONNEXION ADMIN
+   ============================================================ */
+.login-conteneur {
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 3rem 1.5rem;
+  width: 100%;
+}
+.login-carte {
+  background: var(--fond);
+  border: 1px solid #d7d7f5;
+  border-top: 4px solid var(--bleu-france);
+  border-radius: var(--rayon);
+  padding: 1.75rem;
+  box-shadow: var(--ombre);
+}
+.login-carte h1 {
+  font-size: 1.35rem; color: var(--bleu-france);
+  margin-bottom: 0.35rem;
+}
+.login-aide {
+  font-size: 0.88rem; color: var(--texte-secondaire);
+  margin-bottom: 1.25rem;
+}
+
+/* ============================================================
+   NOTIFICATION
+   ============================================================ */
+.notification-admin {
+  position: fixed;
+  bottom: 1.5rem; right: 1.5rem;
+  background: var(--success);
+  color: #fff;
+  padding: 0.85rem 1.25rem;
+  border-radius: var(--rayon);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  font-weight: 500; font-size: 0.9rem;
+  z-index: 1000;
+  max-width: calc(100vw - 3rem);
+  animation: apparition 0.25s ease;
+}
+
+/* ============================================================
+   PIED DE PAGE
+   ============================================================ */
+.pied-de-page {
+  border-top: 1px solid var(--grey-300);
+  background: var(--fond);
+  padding: 1.25rem 1.5rem;
+  margin-top: auto;
+}
+.pied-de-page__inner {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 0.75rem; flex-wrap: wrap;
+  font-size: 0.8rem; color: var(--texte-secondaire);
+}
+.pied-de-page__devise {
+  font-weight: 700; color: var(--bleu-france);
+  letter-spacing: 0.04em;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 880px) {
+  .admin-grille { grid-template-columns: 1fr; }
+  .apercu-section { position: static; }
+}
+@media (max-width: 640px) {
+  .entete__inner { flex-direction: column; align-items: flex-start; }
+  .titre-page { font-size: 1.55rem; }
+  .grille-messages { grid-template-columns: 1fr; }
+  .ligne-admin { flex-direction: column; align-items: flex-start; }
+  .ligne-admin__actions { width: 100%; }
+  .ligne-admin__actions .btn { flex: 1; }
+  .champ__ligne-info { flex-direction: column; }
+  .admin-entete { flex-direction: column; align-items: flex-start; }
+}
