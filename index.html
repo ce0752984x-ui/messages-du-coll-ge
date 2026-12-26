@@ -3,13 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Messages du collège — Éducation nationale</title>
+  <meta name="description" content="Espace de communication du collège Romain Rolland — Dijon. Messages officiels de la direction." />
+  <title>Espace de communication — Collège Romain Rolland, Dijon</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
   <!-- ============================================================
-       VUE PUBLIQUE (écran principal)
+       VUE PUBLIQUE
        ============================================================ -->
   <div id="vue-publique">
 
@@ -18,104 +19,192 @@
         <div class="bloc-marque">
           <div class="bloc-marque__logo" aria-hidden="true">RF</div>
           <div class="bloc-marque__texte">
-            <div class="bloc-marque__nom">République française</div>
-            <div class="bloc-marque__devise">Liberté · Égalité · Fraternité</div>
+            <div class="bloc-marque__nom">Collège Romain Rolland</div>
+            <div class="bloc-marque__devise">Dijon · Éducation nationale</div>
           </div>
         </div>
-        <div class="entete__titre">Messages du collège</div>
+        <div class="entete__titre">Espace de communication</div>
       </div>
     </header>
 
     <main class="conteneur">
-      <h1 class="titre-page">Derniers messages</h1>
+      <h1 class="titre-page">Informations du collège</h1>
       <p class="sous-titre-page">
-        Informations à destination de la communauté éducative.
+        Retrouvez ici les communications officielles de la direction du collège Romain Rolland — Dijon.
       </p>
 
-      <!-- Message d'information DSFR -->
       <div class="message-info" role="status">
-        <span class="message-info__icone" aria-hidden="true">ℹ</span>
-        <p>
-          Cliquez sur une carte pour afficher le créateur du message.
-        </p>
+        <span class="message-info__icone" aria-hidden="true">!</span>
+        <p>Cliquez sur une carte pour lire le message complet et afficher son créateur.</p>
       </div>
 
-      <!-- Grille des messages -->
       <div id="grille-messages" class="grille-messages"></div>
       <div id="aucun-message" class="aucun-message" style="display: none;">
         Aucun message pour le moment.
       </div>
     </main>
 
+    <footer class="pied-de-page">
+      <div class="pied-de-page__inner">
+        <div class="pied-de-page__devise">Liberté · Égalité · Fraternité</div>
+        <div>Collège Romain Rolland — Dijon · Espace de communication</div>
+      </div>
+    </footer>
+
   </div>
 
   <!-- ============================================================
-       VUE ADMINISTRATION (/admin)
+       VUE CONNEXION ADMIN
+       ============================================================ -->
+  <div id="vue-login" style="display: none;">
+
+    <header class="admin-entete">
+      <div class="admin-entete__gauche">
+        <div class="admin-entete__titre">Panneau d'administration</div>
+        <div class="admin-entete__sous-titre">Collège Romain Rolland — Dijon</div>
+      </div>
+    </header>
+
+    <main class="login-conteneur">
+      <div class="login-carte">
+        <h1>Connexion administrateur</h1>
+        <p class="login-aide">Accès réservé à la direction du collège.</p>
+
+        <form id="form-login" novalidate>
+          <div class="champ">
+            <label for="login-identifiant">Identifiant</label>
+            <input type="text" id="login-identifiant" autocomplete="username" required />
+          </div>
+          <div class="champ">
+            <label for="login-motdepasse">Mot de passe</label>
+            <input type="password" id="login-motdepasse" autocomplete="current-password" required />
+          </div>
+          <p class="champ__erreur" id="erreur-login" role="alert" hidden></p>
+
+          <div class="champ__actions">
+            <button type="submit" class="btn btn--primaire">Se connecter</button>
+            <a href="./" class="btn btn--secondaire" id="login-retour">Retour au site</a>
+          </div>
+        </form>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ============================================================
+       VUE ADMINISTRATION
        ============================================================ -->
   <div id="vue-admin" style="display: none;">
 
     <header class="admin-entete">
-      <div class="admin-entete__titre">Panneau d'administration</div>
-      <a class="admin-entete__lien" href="#" id="lien-retour">← Retour au site</a>
+      <div class="admin-entete__gauche">
+        <div class="admin-entete__titre">Panneau d'administration</div>
+        <div class="admin-entete__sous-titre">Collège Romain Rolland — Dijon</div>
+      </div>
+      <div class="admin-entete__actions">
+        <a href="#" class="admin-entete__lien" id="lien-retour">← Retour au site</a>
+        <button type="button" class="admin-entete__lien" id="btn-deconnexion">Se déconnecter</button>
+      </div>
     </header>
 
     <main class="admin-conteneur">
 
-      <!-- Formulaire de création / modification -->
-      <section class="formulaire-message">
-        <h2 id="formulaire-titre">Ajouter un message</h2>
+      <div class="admin-grille">
 
-        <form id="formulaire-message">
-          <input type="hidden" id="message-id" value="" />
-
-          <div class="champ">
-            <label for="message-titre">Titre du message</label>
-            <input
-              type="text"
-              id="message-titre"
-              name="titre"
-              required
-              placeholder="Ex. : Réunion parents-professeurs"
-            />
+        <!-- Formulaire de création / modification -->
+        <section class="formulaire-message">
+          <div class="formulaire-message__entete">
+            <h2 id="formulaire-titre">Ajouter un message</h2>
+            <span class="formulaire-message__statut" id="statut-brouillon" hidden></span>
           </div>
 
-          <div class="champ">
-            <label for="message-contenu">Contenu</label>
-            <textarea
-              id="message-contenu"
-              name="contenu"
-              required
-              placeholder="Rédigez ici le contenu du message…"
-            ></textarea>
-          </div>
+          <form id="form-message" novalidate>
+            <input type="hidden" id="message-id" value="" />
 
-          <div class="champ">
-            <label for="message-auteur">Créateur du message</label>
-            <input
-              type="text"
-              id="message-auteur"
-              name="auteur"
-              required
-              placeholder="Ex. : M. le Principal"
-            />
-          </div>
+            <div class="champ">
+              <label for="message-titre">Titre du message <span class="requis" aria-hidden="true">*</span></label>
+              <input type="text" id="message-titre" maxlength="100" required
+                     placeholder="Ex. : Réunion parents-professeurs du 12 mars" />
+              <div class="champ__ligne-info">
+                <span class="champ__aide">Un titre court et clair (100 caractères max).</span>
+                <span class="champ__compteur" id="compteur-titre">0 / 100</span>
+              </div>
+              <p class="champ__erreur" id="erreur-titre" role="alert" hidden></p>
+            </div>
 
-          <div class="champ__actions">
-            <button type="submit" class="btn btn--primaire" id="btn-enregistrer">
-              Enregistrer
-            </button>
-            <button type="button" class="btn btn--secondaire" id="btn-annuler">
-              Annuler
-            </button>
-          </div>
-        </form>
-      </section>
+            <div class="champ">
+              <label for="message-categorie">Type de message</label>
+              <select id="message-categorie">
+                <option value="info">Information</option>
+                <option value="important">Important</option>
+                <option value="urgent">Urgent</option>
+              </select>
+              <div class="champ__ligne-info">
+                <span class="champ__aide">Permet de signaler l'importance du message.</span>
+              </div>
+            </div>
+
+            <div class="champ">
+              <label id="label-contenu">Contenu du message <span class="requis" aria-hidden="true">*</span></label>
+              <div class="editeur" role="group" aria-labelledby="label-contenu">
+                <div class="editeur__barre" role="toolbar" aria-label="Mise en forme du texte">
+                  <button type="button" class="editeur__btn" data-cmd="bold" title="Gras (Ctrl+B)" aria-label="Gras"><strong>G</strong></button>
+                  <button type="button" class="editeur__btn" data-cmd="italic" title="Italique (Ctrl+I)" aria-label="Italique"><em>I</em></button>
+                  <button type="button" class="editeur__btn" data-cmd="underline" title="Souligné (Ctrl+U)" aria-label="Souligné"><u>S</u></button>
+                  <span class="editeur__sep" aria-hidden="true"></span>
+                  <button type="button" class="editeur__btn" data-cmd="formatBlock" data-val="h3" title="Sous-titre" aria-label="Sous-titre">H</button>
+                  <button type="button" class="editeur__btn" data-cmd="formatBlock" data-val="p" title="Texte normal" aria-label="Texte normal">¶</button>
+                  <span class="editeur__sep" aria-hidden="true"></span>
+                  <button type="button" class="editeur__btn" data-cmd="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">•</button>
+                  <button type="button" class="editeur__btn" data-cmd="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1.</button>
+                  <span class="editeur__sep" aria-hidden="true"></span>
+                  <button type="button" class="editeur__btn" data-cmd="createLink" title="Insérer un lien" aria-label="Insérer un lien">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                  </button>
+                  <button type="button" class="editeur__btn" data-cmd="removeFormat" title="Effacer la mise en forme" aria-label="Effacer la mise en forme">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+                <div class="editeur__zone est-vide" contenteditable="true" id="message-contenu"
+                     data-placeholder="Rédigez ici le contenu du message…"
+                     role="textbox" aria-multiline="true" aria-labelledby="label-contenu"></div>
+              </div>
+              <div class="champ__ligne-info">
+                <span class="champ__aide">Vous pouvez mettre en forme le texte : gras, listes, liens… (3000 caractères max).</span>
+                <span class="champ__compteur" id="compteur-contenu">0 / 3000</span>
+              </div>
+              <p class="champ__erreur" id="erreur-contenu" role="alert" hidden></p>
+            </div>
+
+            <div class="champ">
+              <label for="message-auteur">Créateur du message <span class="requis" aria-hidden="true">*</span></label>
+              <input type="text" id="message-auteur" maxlength="60" required
+                     placeholder="Ex. : M. le Principal, Mme la CPE…" />
+              <div class="champ__ligne-info">
+                <span class="champ__aide">Nom et/ou fonction affichés sous le message.</span>
+                <span class="champ__compteur" id="compteur-auteur">0 / 60</span>
+              </div>
+              <p class="champ__erreur" id="erreur-auteur" role="alert" hidden></p>
+            </div>
+
+            <div class="champ__actions">
+              <button type="submit" class="btn btn--primaire" id="btn-enregistrer">Enregistrer le message</button>
+              <button type="button" class="btn btn--secondaire" id="btn-annuler">Annuler</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Aperçu en direct -->
+        <aside class="apercu-section">
+          <h2 class="apercu-section__titre">Aperçu en direct</h2>
+          <div id="apercu-message"></div>
+        </aside>
+
+      </div>
 
       <!-- Liste des messages existants -->
-      <section>
-        <h2 style="font-size: 1.1rem; color: var(--bleu-france); margin-bottom: 1rem;">
-          Messages existants
-        </h2>
+      <section class="liste-section">
+        <h2 class="liste-section__titre">Messages existants</h2>
         <div id="liste-admin" class="liste-admin"></div>
         <div id="aucun-admin" class="aucun-message" style="display: none;">
           Aucun message enregistré.
@@ -126,31 +215,42 @@
 
   </div>
 
+  <!-- Notification -->
+  <div id="notification-admin" class="notification-admin" hidden></div>
+
   <script>
     /* ============================================================
-       STOCKAGE — à remplacer par votre base de données plus tard
+       CONFIGURATION
        ============================================================ */
 
-    const CLE_STOCKAGE = 'messages_college_direction';
+    // ⚠️ Compte admin temporaire (côté navigateur).
+    // Sera remplacé par une vraie authentification avec la base de données.
+    const COMPTE_ADMIN = { identifiant: 'admin', motDePasse: 'college2025' };
 
-    /**
-     * Charge les messages depuis le localStorage.
-     * ➜ Remplacez cette fonction par un appel à votre API/BDD.
-     */
+    const CLE_STOCKAGE = 'messages_college_direction';
+    const CLE_SESSION  = 'session_admin_college';
+    const CLE_BROUILLON = 'brouillon_message_college';
+
+    const MAX_TITRE = 100;
+    const MAX_CONTENU = 3000;
+    const MAX_AUTEUR = 60;
+
+    const CATEGORIES = {
+      info:      { label: 'Information', classe: 'badge--info' },
+      important: { label: 'Important',   classe: 'badge--important' },
+      urgent:    { label: 'Urgent',      classe: 'badge--urgent' }
+    };
+
+    /* ============================================================
+       STOCKAGE (à remplacer par l'API / BDD plus tard)
+       ============================================================ */
+
     function chargerMessages() {
       const brut = localStorage.getItem(CLE_STOCKAGE);
       if (!brut) return [];
-      try {
-        return JSON.parse(brut);
-      } catch {
-        return [];
-      }
+      try { return JSON.parse(brut); } catch { return []; }
     }
 
-    /**
-     * Sauvegarde les messages dans le localStorage.
-     * ➜ Remplacez cette fonction par un appel à votre API/BDD.
-     */
     function sauvegarderMessages(messages) {
       localStorage.setItem(CLE_STOCKAGE, JSON.stringify(messages));
     }
@@ -161,22 +261,107 @@
 
     function formaterDate(iso) {
       const d = new Date(iso);
-      return d.toLocaleDateString('fr-FR', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
-      });
+      return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
     }
 
     function echapperHTML(str) {
       const div = document.createElement('div');
-      div.textContent = str;
+      div.textContent = String(str);
       return div.innerHTML;
     }
+
+    function extraireTexte(html) {
+      const div = document.createElement('div');
+      div.innerHTML = html || '';
+      return (div.textContent || '').replace(/\s+/g, ' ').trim();
+    }
+
+    function nettoyerHTML(html) {
+      if (!html) return '';
+      const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+      const conteneur = doc.body.firstChild;
+      conteneur.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+      conteneur.querySelectorAll('*').forEach(el => {
+        [...el.attributes].forEach(attr => {
+          if (/^on/i.test(attr.name) || /javascript:/i.test(attr.value)) {
+            el.removeAttribute(attr.name);
+          }
+        });
+      });
+      return conteneur.innerHTML;
+    }
+
+    /* ============================================================
+       RÉFÉRENCES DOM
+       ============================================================ */
+
+    let elTitre, elCategorie, elZone, elAuteur, elId;
+    let elFormMessage, elFormTitre, elBtnEnregistrer, elBtnAnnuler;
+    let elCompteurTitre, elCompteurContenu, elCompteurAuteur;
+    let elErreurTitre, elErreurContenu, elErreurAuteur;
+    let elStatutBrouillon, elApercu;
 
     /* ============================================================
        AFFICHAGE PUBLIC
        ============================================================ */
+
+    function creerCarteMessage(msg, options = {}) {
+      const carte = document.createElement('article');
+      const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
+      const texteComplet = extraireTexte(msg.contenu);
+      const extrait = texteComplet.length > 170
+        ? texteComplet.slice(0, 170).trim() + '…'
+        : texteComplet;
+      const estApercu = !!options.apercu;
+
+      carte.className = 'carte-message' + (estApercu ? ' ouverte apercu-carte' : '');
+      if (!estApercu) {
+        carte.setAttribute('tabindex', '0');
+        carte.setAttribute('role', 'button');
+        carte.setAttribute('aria-expanded', 'false');
+      }
+
+      carte.innerHTML = `
+        <div class="carte-message__entete">
+          <span class="badge-type ${cat.classe}">${cat.label}</span>
+          <span class="carte-message__date">${formaterDate(msg.date)}</span>
+        </div>
+        <div class="carte-message__corps">
+          <div class="carte-message__ligne-titre">
+            <span class="cadre-exclamation" aria-hidden="true">!</span>
+            <h2 class="carte-message__titre">${echapperHTML(msg.titre)}</h2>
+          </div>
+          <div class="carte-message__extrait">${echapperHTML(extrait)}</div>
+          <div class="carte-message__complet">${nettoyerHTML(msg.contenu)}</div>
+          <div class="carte-message__auteur">
+            Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
+          </div>
+        </div>
+        <div class="carte-message__pied">
+          <span class="carte-message__indice">${estApercu ? 'Aperçu en direct' : 'Cliquez pour lire le message complet'}</span>
+        </div>
+      `;
+
+      if (!estApercu) {
+        const indice = carte.querySelector('.carte-message__indice');
+        const basculer = () => {
+          const ouverte = carte.classList.toggle('ouverte');
+          carte.setAttribute('aria-expanded', ouverte ? 'true' : 'false');
+          indice.textContent = ouverte
+            ? 'Cliquez pour réduire'
+            : 'Cliquez pour lire le message complet';
+        };
+        carte.addEventListener('click', basculer);
+        carte.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            basculer();
+          }
+        });
+      }
+
+      return carte;
+    }
 
     function afficherMessagesPublics() {
       const messages = chargerMessages();
@@ -192,51 +377,14 @@
 
       aucun.style.display = 'none';
 
-      // Tri du plus récent au plus ancien
       messages
         .slice()
         .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .forEach((msg) => {
-          const carte = document.createElement('article');
-          carte.className = 'carte-message';
-          carte.setAttribute('tabindex', '0');
-          carte.setAttribute('role', 'button');
-          carte.setAttribute('aria-expanded', 'false');
-
-          carte.innerHTML = `
-            <div class="carte-message__entete">
-              <span>Message</span>
-              <span class="carte-message__date">${formaterDate(msg.date)}</span>
-            </div>
-            <div class="carte-message__corps">
-              <h2 class="carte-message__titre">${echapperHTML(msg.titre)}</h2>
-              <p class="carte-message__extrait">${echapperHTML(msg.contenu)}</p>
-              <div class="carte-message__auteur">
-                Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
-              </div>
-            </div>
-          `;
-
-          // Bascule l'affichage du créateur au clic
-          const basculer = () => {
-            const ouverte = carte.classList.toggle('ouverte');
-            carte.setAttribute('aria-expanded', ouverte ? 'true' : 'false');
-          };
-
-          carte.addEventListener('click', basculer);
-          carte.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              basculer();
-            }
-          });
-
-          grille.appendChild(carte);
-        });
+        .forEach(msg => grille.appendChild(creerCarteMessage(msg)));
     }
 
     /* ============================================================
-       ADMINISTRATION
+       ADMIN — LISTE
        ============================================================ */
 
     function afficherListeAdmin() {
@@ -256,24 +404,28 @@
       messages
         .slice()
         .sort((a, b) => new Date(b.date) - new Date(a.date))
-        .forEach((msg) => {
+        .forEach(msg => {
+          const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
           const ligne = document.createElement('div');
           ligne.className = 'ligne-admin';
 
+          const metaModif = msg.dateModif
+            ? ` · modifié le ${formaterDate(msg.dateModif)}`
+            : '';
+
           ligne.innerHTML = `
             <div class="ligne-admin__infos">
-              <div class="ligne-admin__titre">${echapperHTML(msg.titre)}</div>
+              <div class="ligne-admin__entete">
+                <span class="badge-type ${cat.classe}">${cat.label}</span>
+                <span class="ligne-admin__titre">${echapperHTML(msg.titre)}</span>
+              </div>
               <div class="ligne-admin__meta">
-                Par ${echapperHTML(msg.auteur)} · ${formaterDate(msg.date)}
+                Par ${echapperHTML(msg.auteur)} · créé le ${formaterDate(msg.date)}${metaModif}
               </div>
             </div>
             <div class="ligne-admin__actions">
-              <button class="btn btn--secondaire btn--petit" data-action="modifier" data-id="${msg.id}">
-                Modifier
-              </button>
-              <button class="btn btn--danger btn--petit" data-action="supprimer" data-id="${msg.id}">
-                Supprimer
-              </button>
+              <button class="btn btn--secondaire btn--petit" data-action="modifier" data-id="${echapperHTML(msg.id)}">Modifier</button>
+              <button class="btn btn--danger btn--petit" data-action="supprimer" data-id="${echapperHTML(msg.id)}">Supprimer</button>
             </div>
           `;
 
@@ -281,60 +433,308 @@
         });
     }
 
-    // Réinitialise le formulaire
-    function reinitialiserFormulaire() {
-      document.getElementById('formulaire-message').reset();
-      document.getElementById('message-id').value = '';
-      document.getElementById('formulaire-titre').textContent = 'Ajouter un message';
-      document.getElementById('btn-enregistrer').textContent = 'Enregistrer';
+    /* ============================================================
+       ÉDITEUR RICHE
+       ============================================================ */
+
+    function majEtatVide() {
+      if (!elZone) return;
+      const vide = elZone.innerText.trim() === '';
+      elZone.classList.toggle('est-vide', vide);
     }
 
-    // Gère la soumission du formulaire (création ou modification)
+    function majCompteurs() {
+      if (!elTitre) return;
+
+      const lt = elTitre.value.length;
+      elCompteurTitre.textContent = `${lt} / ${MAX_TITRE}`;
+      elCompteurTitre.classList.toggle('depasse', lt > MAX_TITRE);
+
+      const lc = elZone.innerText.trim().length;
+      elCompteurContenu.textContent = `${lc} / ${MAX_CONTENU}`;
+      elCompteurContenu.classList.toggle('depasse', lc > MAX_CONTENU);
+
+      const la = elAuteur.value.length;
+      elCompteurAuteur.textContent = `${la} / ${MAX_AUTEUR}`;
+      elCompteurAuteur.classList.toggle('depasse', la > MAX_AUTEUR);
+    }
+
+    function execCmd(cmd, val) {
+      if (!elZone) return;
+
+      if (cmd === 'createLink') {
+        const url = prompt('Adresse du lien :', 'https://');
+        if (!url) return;
+        if (!/^https?:\/\//i.test(url)) {
+          alert('Le lien doit commencer par http:// ou https://');
+          return;
+        }
+        document.execCommand('createLink', false, url);
+      } else if (cmd === 'formatBlock') {
+        let actuel = '';
+        try { actuel = (document.queryCommandValue('formatBlock') || '').toLowerCase(); } catch {}
+        if (val === 'h3' && actuel === 'h3') {
+          document.execCommand('formatBlock', false, 'p');
+        } else if (val === 'p' && actuel === 'p') {
+          // rien
+        } else {
+          const ok = document.execCommand('formatBlock', false, val);
+          if (!ok) document.execCommand('formatBlock', false, '<' + val + '>');
+        }
+      } else {
+        document.execCommand(cmd, false, null);
+      }
+
+      majEtatVide();
+      majCompteurs();
+      majPreview();
+      planifierSauvegardeBrouillon();
+      majEtatBoutons();
+    }
+
+    function majEtatBoutons() {
+      if (!elZone) return;
+      const sel = window.getSelection();
+      const dansEditeur = sel && sel.anchorNode &&
+        (elZone === sel.anchorNode || elZone.contains(sel.anchorNode));
+
+      document.querySelectorAll('.editeur__btn').forEach(btn => {
+        if (!dansEditeur) { btn.classList.remove('actif'); return; }
+        const cmd = btn.dataset.cmd;
+        let actif = false;
+        try {
+          if (['bold', 'italic', 'underline', 'insertUnorderedList', 'insertOrderedList'].includes(cmd)) {
+            actif = document.queryCommandState(cmd);
+          } else if (cmd === 'formatBlock') {
+            const bloc = (document.queryCommandValue('formatBlock') || '').toLowerCase();
+            actif = bloc === String(btn.dataset.val || '').toLowerCase();
+          }
+        } catch {}
+        btn.classList.toggle('actif', actif);
+      });
+    }
+
+    /* ============================================================
+       BROUILLON AUTOMATIQUE
+       ============================================================ */
+
+    let timerBrouillon;
+
+    function planifierSauvegardeBrouillon() {
+      clearTimeout(timerBrouillon);
+      timerBrouillon = setTimeout(sauvegarderBrouillon, 250);
+    }
+
+    function sauvegarderBrouillon() {
+      if (!elId || elId.value) return; // Pas de brouillon en mode édition
+
+      const titre = elTitre.value;
+      const contenu = elZone.innerHTML;
+      const auteur = elAuteur.value;
+      const categorie = elCategorie.value;
+
+      const vide = !titre.trim() && !auteur.trim() && elZone.innerText.trim() === '';
+      if (vide) {
+        localStorage.removeItem(CLE_BROUILLON);
+        majIndicateurBrouillon(null);
+        return;
+      }
+
+      const ts = Date.now();
+      localStorage.setItem(CLE_BROUILLON, JSON.stringify({ titre, contenu, auteur, categorie, ts }));
+      majIndicateurBrouillon(ts, false);
+    }
+
+    function restaurerBrouillon() {
+      const brut = localStorage.getItem(CLE_BROUILLON);
+      if (!brut) return;
+      try {
+        const b = JSON.parse(brut);
+        if (b.titre) elTitre.value = b.titre;
+        if (b.contenu) elZone.innerHTML = b.contenu;
+        if (b.auteur) elAuteur.value = b.auteur;
+        if (b.categorie && CATEGORIES[b.categorie]) elCategorie.value = b.categorie;
+        majEtatVide();
+        majCompteurs();
+        majPreview();
+        majIndicateurBrouillon(b.ts, true);
+      } catch {}
+    }
+
+    function effacerBrouillon() {
+      localStorage.removeItem(CLE_BROUILLON);
+      majIndicateurBrouillon(null);
+    }
+
+    function majIndicateurBrouillon(ts, restaure = false) {
+      if (!elStatutBrouillon) return;
+      if (!ts) {
+        elStatutBrouillon.hidden = true;
+        elStatutBrouillon.textContent = '';
+        return;
+      }
+      const d = new Date(ts);
+      const h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+      elStatutBrouillon.textContent = (restaure ? 'Brouillon restauré · ' : 'Brouillon enregistré · ') + h;
+      elStatutBrouillon.hidden = false;
+    }
+
+    /* ============================================================
+       APERÇU EN DIRECT
+       ============================================================ */
+
+    function majPreview() {
+      if (!elApercu) return;
+
+      const titre = elTitre.value.trim();
+      const contenu = nettoyerHTML(elZone.innerHTML);
+      const auteur = elAuteur.value.trim();
+      const cat = elCategorie.value;
+
+      if (!titre && elZone.innerText.trim() === '') {
+        elApercu.innerHTML = `<div class="aucun-message">L'aperçu apparaîtra ici au fur et à mesure de la rédaction.</div>`;
+        return;
+      }
+
+      const msg = {
+        titre: titre || '(Sans titre)',
+        contenu: contenu || '<p><em>(Contenu vide)</em></p>',
+        auteur: auteur || '(Créateur non renseigné)',
+        categorie: cat,
+        date: new Date().toISOString()
+      };
+
+      elApercu.innerHTML = '';
+      elApercu.appendChild(creerCarteMessage(msg, { apercu: true }));
+    }
+
+    /* ============================================================
+       VALIDATION
+       ============================================================ */
+
+    function cacherErreurs() {
+      [
+        ['titre', elErreurTitre, elTitre],
+        ['contenu', elErreurContenu, elZone],
+        ['auteur', elErreurAuteur, elAuteur]
+      ].forEach(([, p, champ]) => {
+        if (p) { p.hidden = true; p.textContent = ''; }
+        if (champ) champ.classList.remove('en-erreur');
+        if (champ && champ === elZone) {
+          const ed = elZone.closest('.editeur');
+          if (ed) ed.classList.remove('en-erreur');
+        }
+      });
+    }
+
+    function montrerErreur(champ, message) {
+      const p = document.getElementById('erreur-' + champ);
+      if (p) { p.textContent = message; p.hidden = false; }
+
+      if (champ === 'contenu') {
+        const ed = elZone.closest('.editeur');
+        if (ed) ed.classList.add('en-erreur');
+      } else {
+        const input = document.getElementById('message-' + champ);
+        if (input) input.classList.add('en-erreur');
+      }
+    }
+
+    function validerFormulaire() {
+      let ok = true;
+      cacherErreurs();
+
+      const titre = elTitre.value.trim();
+      if (!titre) {
+        montrerErreur('titre', 'Le titre est obligatoire.');
+        ok = false;
+      } else if (titre.length > MAX_TITRE) {
+        montrerErreur('titre', `Le titre ne doit pas dépasser ${MAX_TITRE} caractères.`);
+        ok = false;
+      }
+
+      const contenuTexte = elZone.innerText.trim();
+      if (!contenuTexte) {
+        montrerErreur('contenu', 'Le contenu du message est obligatoire.');
+        ok = false;
+      } else if (contenuTexte.length > MAX_CONTENU) {
+        montrerErreur('contenu', `Le message ne doit pas dépasser ${MAX_CONTENU} caractères (actuellement ${contenuTexte.length}).`);
+        ok = false;
+      }
+
+      const auteur = elAuteur.value.trim();
+      if (!auteur) {
+        montrerErreur('auteur', 'Le créateur du message est obligatoire.');
+        ok = false;
+      } else if (auteur.length > MAX_AUTEUR) {
+        montrerErreur('auteur', `Le nom ne doit pas dépasser ${MAX_AUTEUR} caractères.`);
+        ok = false;
+      }
+
+      return ok;
+    }
+
+    /* ============================================================
+       FORMULAIRE — CRÉATION / MODIFICATION
+       ============================================================ */
+
+    function reinitialiserFormulaire() {
+      if (!elFormMessage) return;
+      elFormMessage.reset();
+      elId.value = '';
+      elCategorie.value = 'info';
+      elZone.innerHTML = '';
+      elFormTitre.textContent = 'Ajouter un message';
+      elBtnEnregistrer.textContent = 'Enregistrer le message';
+      cacherErreurs();
+      majEtatVide();
+      majCompteurs();
+      majPreview();
+      majIndicateurBrouillon(null);
+    }
+
     function gererSoumission(e) {
       e.preventDefault();
 
-      const id = document.getElementById('message-id').value;
-      const titre = document.getElementById('message-titre').value.trim();
-      const contenu = document.getElementById('message-contenu').value.trim();
-      const auteur = document.getElementById('message-auteur').value.trim();
-
-      if (!titre || !contenu || !auteur) {
-        alert('Merci de remplir tous les champs.');
+      if (!validerFormulaire()) {
+        const premiere = document.querySelector('.champ__erreur:not([hidden])');
+        if (premiere) premiere.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
       }
+
+      const id = elId.value;
+      const titre = elTitre.value.trim();
+      const categorie = elCategorie.value;
+      const contenu = nettoyerHTML(elZone.innerHTML);
+      const auteur = elAuteur.value.trim();
 
       let messages = chargerMessages();
 
       if (id) {
-        // Modification
-        const index = messages.findIndex((m) => m.id === id);
+        const index = messages.findIndex(m => m.id === id);
         if (index !== -1) {
           messages[index] = {
             ...messages[index],
-            titre,
-            contenu,
-            auteur
-            // La date de création est conservée
+            titre, categorie, contenu, auteur,
+            dateModif: new Date().toISOString()
           };
         }
       } else {
-        // Création
         messages.push({
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-          titre,
-          contenu,
-          auteur,
+          titre, categorie, contenu, auteur,
           date: new Date().toISOString()
         });
       }
 
       sauvegarderMessages(messages);
+      effacerBrouillon();
       reinitialiserFormulaire();
       afficherListeAdmin();
-      afficherMessagesPublics(); // met à jour l'affichage public
+      afficherMessagesPublics();
+      afficherNotification(id ? 'Message modifié.' : 'Message publié.');
     }
 
-    // Gère les clics dans la liste admin (modifier / supprimer)
     function gererClicListeAdmin(e) {
       const bouton = e.target.closest('button[data-action]');
       if (!bouton) return;
@@ -344,27 +744,58 @@
 
       if (action === 'supprimer') {
         if (!confirm('Supprimer définitivement ce message ?')) return;
-        const messages = chargerMessages().filter((m) => m.id !== id);
+        const messages = chargerMessages().filter(m => m.id !== id);
         sauvegarderMessages(messages);
         afficherListeAdmin();
         afficherMessagesPublics();
+        afficherNotification('Message supprimé.');
       }
 
       if (action === 'modifier') {
-        const messages = chargerMessages();
-        const msg = messages.find((m) => m.id === id);
+        const msg = chargerMessages().find(m => m.id === id);
         if (!msg) return;
 
-        document.getElementById('message-id').value = msg.id;
-        document.getElementById('message-titre').value = msg.titre;
-        document.getElementById('message-contenu').value = msg.contenu;
-        document.getElementById('message-auteur').value = msg.auteur;
-        document.getElementById('formulaire-titre').textContent = 'Modifier le message';
-        document.getElementById('btn-enregistrer').textContent = 'Mettre à jour';
+        effacerBrouillon();
 
-        // Remonte vers le formulaire
-        document.querySelector('.formulaire-message').scrollIntoView({ behavior: 'smooth' });
+        elId.value = msg.id;
+        elTitre.value = msg.titre;
+        elCategorie.value = msg.categorie || 'info';
+        elZone.innerHTML = msg.contenu;
+        elAuteur.value = msg.auteur;
+
+        elFormTitre.textContent = 'Modifier le message';
+        elBtnEnregistrer.textContent = 'Mettre à jour le message';
+
+        cacherErreurs();
+        majEtatVide();
+        majCompteurs();
+        majPreview();
+
+        document.querySelector('.formulaire-message')
+          .scrollIntoView({ behavior: 'smooth', block: 'start' });
       }
+    }
+
+    /* ============================================================
+       NOTIFICATION
+       ============================================================ */
+
+    let timerNotification;
+    function afficherNotification(message) {
+      const n = document.getElementById('notification-admin');
+      if (!n) return;
+      n.textContent = message;
+      n.hidden = false;
+      clearTimeout(timerNotification);
+      timerNotification = setTimeout(() => { n.hidden = true; }, 3200);
+    }
+
+    /* ============================================================
+       AUTHENTIFICATION TEMPORAIRE
+       ============================================================ */
+
+    function estConnecte() {
+      return sessionStorage.getItem(CLE_SESSION) === 'ok';
     }
 
     /* ============================================================
@@ -372,22 +803,46 @@
        ============================================================ */
 
     function estPageAdmin() {
-      return (
-        window.location.pathname.toLowerCase().includes('/admin') ||
-        window.location.hash === '#admin'
-      );
+      const p = window.location.pathname.toLowerCase();
+      return p.includes('/admin') || window.location.hash === '#admin';
+    }
+
+    function retourSite() {
+      const p = window.location.pathname.toLowerCase();
+      if (p.endsWith('/admin/') || p.endsWith('/admin')) {
+        window.location.href = '../';
+      } else if (p.endsWith('/admin.html')) {
+        window.location.href = 'index.html';
+      } else {
+        window.location.hash = '';
+        basculerVue();
+      }
     }
 
     function basculerVue() {
       const admin = estPageAdmin();
-      document.getElementById('vue-publique').style.display = admin ? 'none' : 'block';
-      document.getElementById('vue-admin').style.display = admin ? 'block' : 'none';
+      const pub = document.getElementById('vue-publique');
+      const login = document.getElementById('vue-login');
+      const adminVue = document.getElementById('vue-admin');
 
-      if (admin) {
-        afficherListeAdmin();
-      } else {
+      pub.style.display = 'none';
+      login.style.display = 'none';
+      adminVue.style.display = 'none';
+
+      if (!admin) {
+        pub.style.display = 'block';
         afficherMessagesPublics();
+        return;
       }
+
+      if (!estConnecte()) {
+        login.style.display = 'block';
+        return;
+      }
+
+      adminVue.style.display = 'block';
+      afficherListeAdmin();
+      majPreview();
     }
 
     /* ============================================================
@@ -395,35 +850,128 @@
        ============================================================ */
 
     document.addEventListener('DOMContentLoaded', () => {
-      basculerVue();
 
-      // Formulaire admin
-      document.getElementById('formulaire-message')
-        .addEventListener('submit', gererSoumission);
+      // --- Références formulaire admin ---
+      elTitre        = document.getElementById('message-titre');
+      elCategorie    = document.getElementById('message-categorie');
+      elZone         = document.getElementById('message-contenu');
+      elAuteur       = document.getElementById('message-auteur');
+      elId           = document.getElementById('message-id');
+      elFormMessage  = document.getElementById('form-message');
+      elFormTitre    = document.getElementById('formulaire-titre');
+      elBtnEnregistrer = document.getElementById('btn-enregistrer');
+      elBtnAnnuler   = document.getElementById('btn-annuler');
+      elCompteurTitre   = document.getElementById('compteur-titre');
+      elCompteurContenu = document.getElementById('compteur-contenu');
+      elCompteurAuteur  = document.getElementById('compteur-auteur');
+      elErreurTitre   = document.getElementById('erreur-titre');
+      elErreurContenu = document.getElementById('erreur-contenu');
+      elErreurAuteur  = document.getElementById('erreur-auteur');
+      elStatutBrouillon = document.getElementById('statut-brouillon');
+      elApercu        = document.getElementById('apercu-message');
 
-      // Bouton annuler
-      document.getElementById('btn-annuler')
-        .addEventListener('click', reinitialiserFormulaire);
+      // --- Événements éditeur ---
+      document.querySelectorAll('.editeur__btn').forEach(btn => {
+        // Empêche la perte de sélection dans l'éditeur
+        btn.addEventListener('mousedown', e => e.preventDefault());
+        btn.addEventListener('click', () => execCmd(btn.dataset.cmd, btn.dataset.val));
+      });
 
-      // Liste admin (délégation d'événements)
+      elZone.addEventListener('input', () => {
+        majEtatVide();
+        majCompteurs();
+        majPreview();
+        planifierSauvegardeBrouillon();
+      });
+
+      // Coller en texte brut uniquement (évite les styles parasites)
+      elZone.addEventListener('paste', (e) => {
+        e.preventDefault();
+        const texte = (e.clipboardData || window.clipboardData).getData('text/plain');
+        document.execCommand('insertText', false, texte);
+      });
+
+      elTitre.addEventListener('input', () => {
+        majCompteurs();
+        majPreview();
+        planifierSauvegardeBrouillon();
+      });
+
+      elAuteur.addEventListener('input', () => {
+        majCompteurs();
+        majPreview();
+        planifierSauvegardeBrouillon();
+      });
+
+      elCategorie.addEventListener('change', () => {
+        majPreview();
+        planifierSauvegardeBrouillon();
+      });
+
+      document.addEventListener('selectionchange', majEtatBoutons);
+
+      // --- Formulaire ---
+      elFormMessage.addEventListener('submit', gererSoumission);
+      elBtnAnnuler.addEventListener('click', () => {
+        effacerBrouillon();
+        reinitialiserFormulaire();
+      });
+
+      // --- Liste admin ---
       document.getElementById('liste-admin')
         .addEventListener('click', gererClicListeAdmin);
 
-      // Lien retour depuis l'admin
-      document.getElementById('lien-retour')
-        .addEventListener('click', (e) => {
-          e.preventDefault();
-          // Si on est sur /admin, on redirige vers la racine
-          if (window.location.pathname.toLowerCase().includes('/admin')) {
-            window.location.href = '../';
-          } else {
-            window.location.hash = '';
-            basculerVue();
-          }
-        });
+      // --- Connexion admin ---
+      const formLogin = document.getElementById('form-login');
+      formLogin.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('login-identifiant').value.trim();
+        const mdp = document.getElementById('login-motdepasse').value;
+        const err = document.getElementById('erreur-login');
+
+        if (id === COMPTE_ADMIN.identifiant && mdp === COMPTE_ADMIN.motDePasse) {
+          sessionStorage.setItem(CLE_SESSION, 'ok');
+          err.hidden = true;
+          err.textContent = '';
+          formLogin.reset();
+          basculerVue();
+          restaurerBrouillon();
+        } else {
+          err.textContent = 'Identifiant ou mot de passe incorrect.';
+          err.hidden = false;
+        }
+      });
+
+      document.getElementById('login-retour').addEventListener('click', (e) => {
+        e.preventDefault();
+        retourSite();
+      });
+
+      // --- Déconnexion ---
+      document.getElementById('btn-deconnexion').addEventListener('click', () => {
+        sessionStorage.removeItem(CLE_SESSION);
+        basculerVue();
+      });
+
+      // --- Retour au site ---
+      document.getElementById('lien-retour').addEventListener('click', (e) => {
+        e.preventDefault();
+        retourSite();
+      });
+
+      // --- Routage initial ---
+      basculerVue();
+
+      // --- État initial du formulaire ---
+      majEtatVide();
+      majCompteurs();
+      majPreview();
+
+      if (estPageAdmin() && estConnecte()) {
+        restaurerBrouillon();
+      }
     });
 
-    // Réagit aux changements de hash (ex. #admin)
     window.addEventListener('hashchange', basculerVue);
   </script>
 
