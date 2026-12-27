@@ -1,391 +1,2263 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mes plateformes</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Espace de communication du collège Romain Rolland — Dijon. Messages officiels de la direction." />
+  <title>Espace de communication — Collège Romain Rolland, Dijon</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .pj { margin: 1rem 0; border: 1px solid #ddd; padding: .75rem; }
+    .pj__ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .35rem 0; }
+    .pj__nom { flex: 1; min-width: 10rem; word-break: break-word; }
+    .pj-vue img, .pj-vue video { max-width: 100%; }
+    .pj-vue iframe { width: 100%; height: 65vh; border: 0; }
+    .pj-vue pre { white-space: pre-wrap; word-break: break-word; }
+    .pied-libre { white-space: pre-line; }
+    .pied-liens { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: inherit; }
+    .site-footer a, .site-footer div { color: inherit; }
+  </style>
 </head>
 <body>
-<div class="barre" id="barre" hidden>
-  <button class="btn" id="bMode"></button>
-  <button class="btn secondaire" id="bAjout">Ajouter une plateforme</button>
-  <button class="btn secondaire" id="bMsg">Ajouter un message</button>
-  <button class="btn" id="bSave">Enregistrer</button>
-  <button class="btn secondaire" id="bQuit">Quitter</button>
-  <span id="etat" role="status"></span>
+
+<!-- ============================================================
+     VUE PUBLIQUE
+     ============================================================ -->
+<div id="vue-publique">
+
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <div class="brand__logo" aria-hidden="true">RF</div>
+        <div class="brand__text">
+          <div class="brand__name" id="pub-nom-college">Collège Romain Rolland</div>
+          <div class="brand__sub" id="pub-ville-college">Dijon · Éducation nationale</div>
+        </div>
+      </div>
+      <div class="site-header__title">Espace de communication</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <h1 class="page-title">Informations du collège</h1>
+    <p class="page-subtitle">
+      Retrouvez ici les communications officielles de la direction du collège.
+    </p>
+
+    <div class="info-banner" role="status">
+      <span class="info-banner__icon" aria-hidden="true">!</span>
+      <p>Cliquez sur une carte pour lire le message complet et afficher son créateur.</p>
+    </div>
+
+    <p style="margin-bottom: 1.25rem;">
+      <button type="button" class="btn btn--primaire" id="btn-notif" hidden>Activer les notifications</button>
+    </p>
+
+    <div class="filter-bar">
+      <div class="filter-bar__row">
+        <div class="search-wrap">
+          <span class="search-wrap__icon" aria-hidden="true">⌕</span>
+          <input type="search" id="pub-search" class="search-input"
+                 placeholder="Rechercher un message…" aria-label="Rechercher un message" />
+        </div>
+        <select id="pub-sort" class="filter-select" aria-label="Trier les messages">
+          <option value="recent">Plus récents d'abord</option>
+          <option value="ancien">Plus anciens d'abord</option>
+          <option value="titre">Titre (A→Z)</option>
+        </select>
+        <select id="pub-public" class="filter-select" aria-label="Filtrer par destinataire">
+          <option value="tous">Tous les destinataires</option>
+          <option value="eleves">Élèves</option>
+          <option value="parents">Parents</option>
+          <option value="personnels">Personnels</option>
+        </select>
+      </div>
+      <div class="filter-pills" id="pub-categories" role="tablist" aria-label="Filtrer par catégorie"></div>
+    </div>
+
+    <section class="messages-section" id="pub-epingles-section" hidden>
+      <h2 class="messages-section__title">
+        <span class="badge badge--epingle">Épinglé</span> Messages importants
+      </h2>
+      <div class="messages-grid" id="pub-epingles-grid"></div>
+    </section>
+
+    <section class="messages-section">
+      <div class="messages-grid" id="pub-grid"></div>
+      <div class="empty-state" id="pub-empty" hidden>
+        Aucun message pour le moment.
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div class="site-footer__devise">Liberté · Égalité · Fraternité</div>
+      <div id="footer-college">Collège Romain Rolland — Dijon · Espace de communication</div>
+      <div id="pied-contact" class="pied-libre"></div>
+      <div id="pied-texte" class="pied-libre"></div>
+      <div id="pied-liens" class="pied-liens"></div>
+      <a href="#admin" class="btn btn--secondaire btn--petit" style="margin-top: .75rem; color: #000091; background: #fff;">Panel administratif</a>
+    </div>
+  </footer>
+
 </div>
-<header class="entete"><span class="logo" data-k="logo"></span><div><strong data-k="college"></strong><br><span data-k="ville"></span></div></header>
-<main>
-  <h1 data-k="titre"></h1>
-  <div id="messages"></div>
-  <div class="info" id="info"><p data-k="info"></p></div>
-  <div class="grille" id="grille"></div>
-</main>
-<footer><span data-k="pied"></span><button class="lien-admin" id="bAdmin">Panel admin</button></footer>
 
-<dialog id="dLogin">
-  <form id="fLogin">
-    <h2>Connexion administrateur</h2>
-    <label>Adresse e-mail<input type="email" id="mail" required></label>
-    <label>Mot de passe<input type="password" id="mdp" required></label>
-    <p class="erreur" id="errLogin" role="alert"></p>
-    <div class="actions"><button class="btn">Se connecter</button>
-    <button type="button" class="btn secondaire" onclick="dLogin.close()">Annuler</button></div>
-  </form>
-</dialog>
+<!-- ============================================================
+     VUE CONNEXION ADMIN
+     ============================================================ -->
+<div id="vue-login" hidden>
 
-<dialog id="dSite">
-  <form id="fSite">
-    <h2>Plateforme</h2>
-    <label>Nom<input id="nom" required></label>
-    <label>Adresse du site<input type="url" id="url" placeholder="https://"></label>
-    <label>Description<textarea id="desc" rows="3"></textarea></label>
-    <label>Mot de passe d’accès (facultatif)<input type="password" id="pass" autocomplete="new-password"></label>
-    <p>Plateforme déjà protégée : laissez l’adresse et le mot de passe vides pour les garder. Pour changer l’un, saisissez les deux.</p>
-    <label><input type="checkbox" id="sansPass">Retirer la protection (saisir l’adresse)</label>
-    <label>Ouverture<select id="mode">
-      <option value="dehors">Hors du site (nouvel onglet)</option>
-      <option value="dedans">Dans le site</option>
-      <option value="choix">Au choix de l’utilisateur</option>
-    </select></label>
-    <label>Catégorie<input id="cat" placeholder="Élèves, Professeurs…"></label>
-    <label>Illustration<input type="file" id="img" accept="image/*"></label>
-    <label><input type="checkbox" id="sansImg">Retirer l’illustration</label>
-    <label><input type="checkbox" id="bloque">Bloquer maintenant (jusqu’à déblocage)</label>
-    <p>Ou blocage automatique :</p>
-    <label>Du (vide = tout de suite)<input type="datetime-local" id="debut"></label>
-    <label>Au<input type="datetime-local" id="fin"></label>
-    <label>Message de blocage<input id="msg" placeholder="Plateforme temporairement indisponible."></label>
-    <p class="erreur" id="errSite" role="alert"></p>
-    <div class="actions"><button class="btn">Valider</button>
-    <button type="button" class="btn secondaire" onclick="dSite.close()">Annuler</button></div>
-  </form>
-</dialog>
+  <header class="admin-header">
+    <div class="admin-header__brand">
+      <div class="admin-header__logo" aria-hidden="true">RF</div>
+      <div>
+        <div class="admin-header__title">Administration</div>
+        <div class="admin-header__subtitle" id="login-college">Collège Romain Rolland — Dijon</div>
+      </div>
+    </div>
+  </header>
 
-<dialog id="dChoix">
-  <h2>Comment ouvrir la plateforme ?</h2>
-  <div class="actions"><button class="btn" id="bDedans">Dans le site</button>
-  <button class="btn" id="bDehors">Nouvel onglet</button>
-  <button class="btn secondaire" onclick="dChoix.close()">Annuler</button></div>
-</dialog>
+  <main class="login-page">
+    <div class="login-card">
+      <h1 class="login-card__title">Connexion</h1>
+      <p class="login-card__help">Accès réservé à la direction du collège.</p>
 
-<dialog id="dPass">
-  <form id="fPass">
-    <h2>Accès protégé</h2>
-    <label>Mot de passe<input type="password" id="saisie" required></label>
-    <p class="erreur" id="errPass" role="alert"></p>
-    <div class="actions"><button class="btn">Valider</button>
-    <button type="button" class="btn secondaire" onclick="dPass.close()">Annuler</button></div>
-  </form>
-</dialog>
+      <form id="form-login" novalidate>
+        <div class="field">
+          <label class="field__label" for="login-id">Adresse e-mail</label>
+          <input class="field__input" type="email" id="login-id"
+                 autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label class="field__label" for="login-mdp">Mot de passe</label>
+          <input class="field__input" type="password" id="login-mdp"
+                 autocomplete="current-password" required />
+        </div>
+        <p class="field__error" id="login-error" role="alert" hidden></p>
 
-<dialog id="dMsg">
-  <form id="fMsg">
-    <h2>Message</h2>
-    <label>Type<select id="mType"><option value="">Information</option><option value="attention">Attention</option><option value="alerte">Alerte urgente</option></select></label>
-    <label>Titre<input id="mTitre" required></label>
-    <label>Texte<textarea id="mTexte" rows="3"></textarea></label>
-    <div class="actions"><button class="btn">Valider</button>
-    <button type="button" class="btn secondaire" onclick="dMsg.close()">Annuler</button></div>
-  </form>
-</dialog>
+        <div class="form-actions">
+          <button type="submit" class="btn btn--primaire btn--bloc">Se connecter</button>
+        </div>
+        <div class="form-actions" style="border-top: none; padding-top: 0.5rem; margin-top: 0.5rem;">
+          <a href="#" id="login-retour" class="btn btn--ghost btn--bloc">← Retour au site</a>
+        </div>
+      </form>
+    </div>
+  </main>
 
-<div class="cadre" id="cadre" hidden>
-  <div class="barre">
-    <button class="btn" id="bRetour">← Retour</button>
-    <a class="btn secondaire" id="lienCadre" target="_blank" rel="noopener">Ouvrir dans un nouvel onglet</a>
-    <span>Page vide ? Utilisez le nouvel onglet.</span>
+</div>
+
+<!-- ============================================================
+     VUE ADMINISTRATION
+     ============================================================ -->
+<div id="vue-admin" hidden>
+
+  <header class="admin-header">
+    <div class="admin-header__brand">
+      <div class="admin-header__logo" aria-hidden="true">RF</div>
+      <div>
+        <div class="admin-header__title">Administration</div>
+        <div class="admin-header__subtitle" id="admin-college">Collège Romain Rolland — Dijon</div>
+      </div>
+    </div>
+    <div class="admin-header__actions">
+      <a href="#" id="btn-voir-site" class="admin-link">Voir le site</a>
+      <button type="button" id="btn-deconnexion" class="admin-link">Se déconnecter</button>
+    </div>
+  </header>
+
+  <nav class="admin-tabs" id="admin-tabs" role="tablist">
+    <button class="admin-tab is-active" data-tab="dashboard" role="tab">Tableau de bord</button>
+    <button class="admin-tab" data-tab="messages" role="tab">
+      Messages <span class="admin-tab__count" id="tab-count-messages">0</span>
+    </button>
+    <button class="admin-tab" data-tab="settings" role="tab">Paramètres</button>
+    <button class="admin-tab" data-tab="signalements" role="tab">
+      Problèmes signalés <span class="admin-tab__count" id="tab-count-signalements">0</span>
+    </button>
+  </nav>
+
+  <main class="admin-main">
+
+    <!-- ====== TABLEAU DE BORD ====== -->
+    <section class="admin-panel" id="panel-dashboard">
+      <div class="stats-grid" id="stats-grid"></div>
+      <h2 class="recent-section__title">Derniers messages</h2>
+      <div class="admin-list" id="recent-list"></div>
+      <div class="empty-state" id="recent-empty" hidden>Aucun message pour le moment.</div>
+    </section>
+
+    <!-- ====== MESSAGES (liste) ====== -->
+    <section class="admin-panel" id="panel-messages" hidden>
+      <div class="toolbar">
+        <div class="search-wrap" style="flex: 1; min-width: 200px;">
+          <span class="search-wrap__icon" aria-hidden="true">⌕</span>
+          <input type="search" id="admin-search" class="search-input"
+                 placeholder="Rechercher par titre, auteur, contenu…" />
+        </div>
+        <select id="admin-filter-statut" class="filter-select">
+          <option value="all">Tous les statuts</option>
+          <option value="publie">Publiés</option>
+          <option value="planifie">Planifiés</option>
+          <option value="brouillon">Brouillons</option>
+          <option value="archive">Archivés</option>
+        </select>
+        <select id="admin-filter-cat" class="filter-select">
+          <option value="all">Toutes les catégories</option>
+          <option value="info">Information</option>
+          <option value="important">Important</option>
+          <option value="urgent">Urgent</option>
+          <option value="evenement">Événement</option>
+          <option value="reunion">Réunion</option>
+        </select>
+        <div class="toolbar__spacer"></div>
+        <button type="button" class="btn btn--primaire" id="btn-nouveau">
+          + Nouveau message
+        </button>
+      </div>
+
+      <div class="bulk-bar" id="bulk-bar" hidden>
+        <span class="bulk-bar__count" id="bulk-count">0 sélectionné(s)</span>
+        <button type="button" class="btn btn--petit" data-bulk="publie">Publier</button>
+        <button type="button" class="btn btn--petit" data-bulk="archive">Archiver</button>
+        <button type="button" class="btn btn--petit" data-bulk="brouillon">Repasser en brouillon</button>
+        <div class="toolbar__spacer"></div>
+        <button type="button" class="btn btn--petit btn--danger" data-bulk="supprimer">Supprimer</button>
+      </div>
+
+      <div class="admin-list" id="admin-list"></div>
+      <div class="empty-state" id="admin-empty" hidden>Aucun message.</div>
+    </section>
+
+    <!-- ====== ÉDITEUR ====== -->
+    <section class="admin-panel" id="panel-editor" hidden>
+      <div class="editor-shell">
+
+        <header class="editor-header">
+          <div>
+            <div class="editor-header__title" id="editor-title">Nouveau message</div>
+            <div class="editor-header__subtitle" id="editor-subtitle">Rédigez votre message et configurez sa publication.</div>
+          </div>
+          <div class="editor-header__actions">
+            <button type="button" class="btn btn--ghost" id="editor-cancel">Annuler</button>
+            <button type="button" class="btn btn--secondaire" id="editor-preview-btn">Aperçu</button>
+            <button type="button" class="btn btn--primaire" id="editor-save">Enregistrer</button>
+          </div>
+        </header>
+
+        <div id="editor-edit-mode">
+          <div class="editor-layout">
+            <div class="editor-main">
+              <input type="hidden" id="ed-id" />
+
+              <div class="field">
+                <label class="field__label" for="ed-titre">
+                  Titre <span class="field__req">*</span>
+                  <span class="field__counter" id="ed-titre-counter">0 / 100</span>
+                </label>
+                <input class="field__input" type="text" id="ed-titre" maxlength="120" required
+                       placeholder="Ex. : Réunion parents-professeurs du 12 mars" />
+                <p class="field__error" id="ed-titre-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" id="ed-contenu-label">
+                  Contenu <span class="field__req">*</span>
+                  <span class="field__counter" id="ed-contenu-counter">0 / 3000</span>
+                </label>
+                <div class="rich-editor" id="ed-contenu-wrapper" role="group" aria-labelledby="ed-contenu-label">
+                  <div class="rich-toolbar" role="toolbar" aria-label="Mise en forme">
+                    <button type="button" class="rich-btn" data-cmd="bold" title="Gras (Ctrl+B)" aria-label="Gras"><b>G</b></button>
+                    <button type="button" class="rich-btn" data-cmd="italic" title="Italique (Ctrl+I)" aria-label="Italique"><i>I</i></button>
+                    <button type="button" class="rich-btn" data-cmd="underline" title="Souligné (Ctrl+U)" aria-label="Souligné"><u>S</u></button>
+                    <button type="button" class="rich-btn" data-cmd="strikeThrough" title="Barré" aria-label="Barré"><s>B</s></button>
+                    <span class="rich-sep"></span>
+                    <button type="button" class="rich-btn" data-cmd="formatBlock" data-val="h2" title="Titre" aria-label="Titre">H1</button>
+                    <button type="button" class="rich-btn" data-cmd="formatBlock" data-val="h3" title="Sous-titre" aria-label="Sous-titre">H2</button>
+                    <button type="button" class="rich-btn" data-cmd="formatBlock" data-val="p" title="Texte normal" aria-label="Texte normal">¶</button>
+                    <span class="rich-sep"></span>
+                    <button type="button" class="rich-btn" data-cmd="insertUnorderedList" title="Liste à puces" aria-label="Liste à puces">•</button>
+                    <button type="button" class="rich-btn" data-cmd="insertOrderedList" title="Liste numérotée" aria-label="Liste numérotée">1.</button>
+                    <button type="button" class="rich-btn" data-cmd="formatBlock" data-val="blockquote" title="Citation" aria-label="Citation">❝</button>
+                    <span class="rich-sep"></span>
+                    <button type="button" class="rich-btn" data-cmd="justifyLeft" title="Aligner à gauche" aria-label="Aligner à gauche">⯇</button>
+                    <button type="button" class="rich-btn" data-cmd="justifyCenter" title="Centrer" aria-label="Centrer">≡</button>
+                    <button type="button" class="rich-btn" data-cmd="justifyRight" title="Aligner à droite" aria-label="Aligner à droite">⯈</button>
+                    <span class="rich-sep"></span>
+                    <button type="button" class="rich-btn" data-cmd="createLink" title="Insérer un lien" aria-label="Insérer un lien">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+                    </button>
+                    <button type="button" class="rich-btn" data-cmd="unlink" title="Retirer le lien" aria-label="Retirer le lien">⛓</button>
+                    <button type="button" class="rich-btn" data-cmd="insertHorizontalRule" title="Ligne de séparation" aria-label="Ligne de séparation">―</button>
+                    <span class="rich-sep"></span>
+                    <button type="button" class="rich-btn" data-cmd="removeFormat" title="Effacer la mise en forme" aria-label="Effacer la mise en forme">✕</button>
+                    <button type="button" class="rich-btn" data-cmd="undo" title="Annuler (Ctrl+Z)" aria-label="Annuler">↺</button>
+                    <button type="button" class="rich-btn" data-cmd="redo" title="Rétablir (Ctrl+Y)" aria-label="Rétablir">↻</button>
+                  </div>
+                  <div class="rich-area is-empty" contenteditable="true" id="ed-contenu"
+                       data-placeholder="Rédigez ici le contenu du message…"
+                       role="textbox" aria-multiline="true" aria-labelledby="ed-contenu-label"></div>
+                </div>
+                <p class="field__help">Mettez en forme votre texte : gras, titres, listes, liens, citations.</p>
+                <p class="field__error" id="ed-contenu-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="ed-auteur">
+                  Créateur <span class="field__req">*</span>
+                  <span class="field__counter" id="ed-auteur-counter">0 / 60</span>
+                </label>
+                <input class="field__input" type="text" id="ed-auteur" maxlength="80" required
+                       placeholder="Ex. : M. le Principal, Mme la CPE…" />
+                <p class="field__error" id="ed-auteur-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="ed-pj">Pièces jointes (5 fichiers, 5 Mo chacun au maximum)</label>
+                <input type="file" id="ed-pj" multiple />
+                <div id="ed-pj-liste"></div>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="ed-tags">Mots-clés (tags)</label>
+                <input class="field__input" type="text" id="ed-tags"
+                       placeholder="Ex. : réunion, 6e, examens" />
+                <p class="field__help">Séparés par des virgules. Utilisés pour la recherche.</p>
+              </div>
+
+            </div>
+
+            <aside class="editor-side">
+              <div class="editor-side__section">
+                <h3>Publication</h3>
+                <div class="field">
+                  <label class="field__label" for="ed-statut">Statut</label>
+                  <select class="field__select" id="ed-statut">
+                    <option value="publie">Publié</option>
+                    <option value="planifie">Planifié</option>
+                    <option value="brouillon">Brouillon</option>
+                    <option value="archive">Archivé</option>
+                  </select>
+                </div>
+                <div class="field" id="ed-datepub-field" hidden>
+                  <label class="field__label" for="ed-datepub">Date de publication</label>
+                  <input class="field__input" type="datetime-local" id="ed-datepub" />
+                  <p class="field__help">Le message sera publié à cette date.</p>
+                </div>
+              </div>
+
+              <div class="editor-side__section">
+                <h3>Classification</h3>
+                <div class="field">
+                  <label class="field__label" for="ed-categorie">Catégorie</label>
+                  <select class="field__select" id="ed-categorie">
+                    <option value="info">Information</option>
+                    <option value="important">Important</option>
+                    <option value="urgent">Urgent</option>
+                    <option value="evenement">Événement</option>
+                    <option value="reunion">Réunion</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="ed-public">Destinataires</label>
+                  <select class="field__select" id="ed-public">
+                    <option value="tous">Tous</option>
+                    <option value="eleves">Élèves</option>
+                    <option value="parents">Parents</option>
+                    <option value="personnels">Personnels</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="editor-side__section">
+                <h3>Options</h3>
+                <label class="checkbox-field">
+                  <input type="checkbox" id="ed-epingle" />
+                  <span>Épingler en haut de la page</span>
+                </label>
+                <div class="field">
+                  <label class="field__label" for="ed-expiration">Date d'expiration</label>
+                  <input class="field__input" type="datetime-local" id="ed-expiration" />
+                  <p class="field__help">Le message sera masqué après cette date.</p>
+                </div>
+              </div>
+
+              <div class="editor-side__section">
+                <h3>Modèles</h3>
+                <button type="button" class="btn btn--secondaire btn--petit btn--bloc"
+                        id="btn-template">Insérer un modèle…</button>
+              </div>
+            </aside>
+          </div>
+        </div>
+
+        <div id="editor-preview-mode" hidden>
+          <div class="editor-preview">
+            <div class="editor-preview__label">Aperçu de la carte publique</div>
+            <div class="editor-preview__card" id="editor-preview-card"></div>
+            <div class="form-actions">
+              <button type="button" class="btn btn--secondaire" id="editor-preview-back">← Retour à l'édition</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ====== PARAMÈTRES ====== -->
+    <section class="admin-panel" id="panel-settings" hidden>
+
+      <div class="settings-section">
+        <h2 class="settings-section__title">Informations du collège</h2>
+        <div class="settings-section__body">
+          <div class="field">
+            <label class="field__label" for="set-nom">Nom du collège</label>
+            <input class="field__input" type="text" id="set-nom" maxlength="80" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="set-ville">Ville</label>
+            <input class="field__input" type="text" id="set-ville" maxlength="60" />
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn--primaire" id="btn-save-settings">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h2 class="settings-section__title">Sécurité</h2>
+        <div class="settings-section__body">
+          <div class="field">
+            <label class="field__label" for="set-old-mdp">Mot de passe actuel</label>
+            <input class="field__input" type="password" id="set-old-mdp" autocomplete="current-password" />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="set-new-mdp">Nouveau mot de passe</label>
+              <input class="field__input" type="password" id="set-new-mdp" autocomplete="new-password" />
+            </div>
+            <div class="field">
+              <label class="field__label" for="set-new-mdp2">Confirmer</label>
+              <input class="field__input" type="password" id="set-new-mdp2" autocomplete="new-password" />
+            </div>
+          </div>
+          <p class="field__help">Minimum 8 caractères.</p>
+          <p class="field__error" id="set-mdp-error" hidden></p>
+          <div class="form-actions">
+            <button type="button" class="btn btn--primaire" id="btn-change-mdp">Changer le mot de passe</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h2 class="settings-section__title">Données</h2>
+        <div class="settings-section__body">
+          <p class="field__help" style="font-size: 0.88rem; margin: 0;">
+            Exportez tous les messages au format JSON pour sauvegarde, ou importez un fichier précédemment exporté.
+          </p>
+          <div class="form-actions">
+            <button type="button" class="btn btn--secondaire" id="btn-export">Exporter (JSON)</button>
+            <button type="button" class="btn btn--secondaire" id="btn-import">Importer un fichier…</button>
+            <input type="file" id="file-import" accept=".json,application/json" hidden />
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <h2 class="settings-section__title">Pied de page</h2>
+        <div class="settings-section__body">
+          <div class="field"><label class="field__label" for="pied-devise">Devise (vide = masquée)</label><input class="field__input" id="pied-devise" /></div>
+          <div class="field"><label class="field__label" for="pied-nom">Ligne principale (vide = nom et ville du collège)</label><input class="field__input" id="pied-nom" /></div>
+          <div class="field"><label class="field__label" for="pied-set-contact">Contact (adresse, téléphone, e-mail)</label><textarea class="field__textarea" id="pied-set-contact" rows="3"></textarea></div>
+          <div class="field"><label class="field__label" for="pied-set-texte">Texte libre (mentions, horaires…)</label><textarea class="field__textarea" id="pied-set-texte" rows="3"></textarea></div>
+          <div class="field"><label class="field__label" for="pied-set-liens">Liens : un par ligne, sous la forme Texte | https://adresse</label><textarea class="field__textarea" id="pied-set-liens" rows="3"></textarea></div>
+          <div class="field"><label class="field__label" for="pied-fond">Couleur de fond</label><input type="color" id="pied-fond" /></div>
+          <div class="field"><label class="field__label" for="pied-couleur">Couleur du texte</label><input type="color" id="pied-couleur" /></div>
+          <div class="field"><label class="field__label" for="pied-bord">Couleur de la bordure</label><input type="color" id="pied-bord" /></div>
+          <div class="field"><label class="field__label" for="pied-align">Alignement</label>
+            <select class="field__select" id="pied-align"><option value="center">Centré</option><option value="left">Gauche</option><option value="right">Droite</option></select></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn--secondaire" id="btn-pied-reset">Réinitialiser</button>
+            <button type="button" class="btn btn--primaire" id="btn-pied">Enregistrer le pied de page</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-section danger-zone">
+        <h2 class="settings-section__title">Zone de danger</h2>
+        <div class="settings-section__body">
+          <p class="field__help" style="font-size: 0.88rem; margin: 0;">
+            La suppression efface définitivement tous les messages de la base de données. Cette action est irréversible.
+          </p>
+          <div class="form-actions">
+            <button type="button" class="btn btn--danger" id="btn-reset">Tout effacer</button>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <section class="admin-panel" id="panel-signalements" hidden>
+      <div class="admin-list" id="signal-list"></div>
+      <div class="empty-state" id="signal-empty">Aucun problème signalé.</div>
+    </section>
+
+  </main>
+
+</div>
+
+<!-- Modale d'aperçu plein message -->
+<div id="modal-overlay" class="modal-overlay" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal__header">
+      <div class="modal__header-title" id="modal-title">Message</div>
+      <button type="button" class="modal__close" id="modal-close" aria-label="Fermer">×</button>
+    </div>
+    <div class="modal__body" id="modal-body"></div>
+    <div class="modal__footer" id="modal-footer"></div>
   </div>
-  <iframe id="vue" title="Plateforme" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-downloads allow-modals"></iframe>
 </div>
 
-<script>
-/* ===== À REMPLIR AVEC FIREBASE ===== */
-const API_KEY = "AIzaSyAIqm8HH0KlgBFzLtrADwudi3Di5vsrQvI";
-const PROJECT_ID = "sites-du-college";
-/* =================================== */
+<!-- Conteneur de toasts -->
+<div class="toast-container" id="toast-container" aria-live="polite"></div>
 
-const DOC = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents/site/contenu`;
-const LOCAL = "portail-plateformes";
-const demo = !API_KEY || !PROJECT_ID;
-const $ = id => document.getElementById(id);
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
+         EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, writeBatch,
+         Timestamp, getDoc, addDoc, deleteDoc, Bytes } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-let data = {
-  textes: { logo: "RF", college: "Collège Romain Rolland", ville: "Ville", titre: "Nos plateformes",
-    info: "Choisissez la plateforme à ouvrir.", pied: "Liberté · Égalité · Fraternité" },
-  sites: []
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
+
+const app = initializeApp({
+  apiKey: "AIzaSyCOi9LvO1sYZRv0M9BsJAnchvQ4HSHGBio",
+  authDomain: "espace-com-rolland.firebaseapp.com",
+  projectId: "espace-com-rolland",
+  storageBucket: "espace-com-rolland.firebasestorage.app",
+  messagingSenderId: "545097658992",
+  appId: "1:545097658992:web:25652f1723919fdb4dbab5"
+});
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+/* ============================================================
+   CONFIGURATION
+   ============================================================ */
+const CLE_BROUILLON = 'brouillon_message_college';
+const CLE_LU        = 'messages_lus_college';
+
+const MAX_TITRE = 100;
+const MAX_CONTENU = 3000;
+const MAX_AUTEUR = 60;
+
+const CATEGORIES = {
+  info:      { label: 'Information', classe: 'badge--info' },
+  important: { label: 'Important',   classe: 'badge--important' },
+  urgent:    { label: 'Urgent',      classe: 'badge--urgent' },
+  evenement: { label: 'Événement',   classe: 'badge--evenement' },
+  reunion:   { label: 'Réunion',     classe: 'badge--reunion' }
 };
-let token = null, admin = false, edition = false, modifie = false, chargeOk = false, courant = null;
 
-function lireLocal() {
-  try { const s = localStorage.getItem(LOCAL); if (s) data = JSON.parse(s); } catch (e) {}
+const STATUTS = {
+  publie:    { label: 'Publié',     classe: 'badge--planifie' },
+  planifie:  { label: 'Planifié',   classe: 'badge--planifie' },
+  brouillon: { label: 'Brouillon',  classe: 'badge--brouillon' },
+  archive:   { label: 'Archivé',    classe: 'badge--archive' }
+};
+
+const PUBLICS = {
+  tous:      'Tous',
+  eleves:    'Élèves',
+  parents:   'Parents',
+  personnels:'Personnels'
+};
+
+const MODELES = [
+  {
+    id: 'reunion',
+    nom: 'Réunion parents-professeurs',
+    titre: 'Réunion parents-professeurs',
+    categorie: 'reunion',
+    contenu: `<p>Madame, Monsieur,</p>
+<p>Une réunion parents-professeurs se tiendra le <strong>[date]</strong> à <strong>[heure]</strong> au collège.</p>
+<p>Ordre du jour :</p>
+<ul><li>Présentation des équipes pédagogiques</li><li>Calendrier et évaluations</li><li>Questions diverses</li></ul>
+<p>Nous comptons sur votre présence.</p>`
+  },
+  {
+    id: 'sortie',
+    nom: 'Sortie scolaire',
+    titre: 'Sortie scolaire — information aux familles',
+    categorie: 'evenement',
+    contenu: `<p>Une sortie scolaire est organisée le <strong>[date]</strong> à destination de <strong>[lieu]</strong>.</p>
+<p>Les élèves doivent prévoir :</p>
+<ul><li>Un pique-nique</li><li>Une tenue adaptée</li><li>L'autorisation signée</li></ul>
+<p>Départ à <strong>[heure]</strong>, retour prévu à <strong>[heure]</strong>.</p>`
+  },
+  {
+    id: 'conseil',
+    nom: 'Conseil de classe',
+    titre: 'Conseils de classe du [trimestre]',
+    categorie: 'info',
+    contenu: `<p>Les conseils de classe se tiendront du <strong>[date début]</strong> au <strong>[date fin]</strong>.</p>
+<p>Les bulletins seront remis aux élèves le <strong>[date]</strong>.</p>`
+  },
+  {
+    id: 'urgence',
+    nom: 'Information urgente',
+    titre: 'Information urgente',
+    categorie: 'urgent',
+    contenu: `<p><strong>Information urgente :</strong></p>
+<p>[Description de la situation]</p>
+<p>Consignes à respecter :</p>
+<ol><li>[Consigne 1]</li><li>[Consigne 2]</li></ol>`
+  }
+];
+
+/* ============================================================
+   ÉTAT
+   ============================================================ */
+let etat = {
+  adminTab: 'dashboard',
+  adminSubView: 'list',
+  editingId: null,
+  selectedIds: new Set(),
+  publicFilter: { cat: 'tous', public: 'tous', sort: 'recent', search: '' },
+  adminFilter: { statut: 'all', cat: 'all', search: '' }
+};
+
+/* ============================================================
+   STOCKAGE
+   ============================================================ */
+let cacheMessages = [];
+let cacheSettings = { nomCollege: 'Collège Romain Rolland', ville: 'Dijon' };
+let arretMessages = null;
+
+function chargerMessages() { return structuredClone(cacheMessages); }
+
+/* Date à partir de laquelle le public peut lire le message (voir règles Firestore) */
+function datePublique(m) {
+  if (m.statut === 'brouillon' || m.statut === 'archive') return Timestamp.fromDate(new Date('9999-01-01'));
+  if (m.datePublication) return Timestamp.fromDate(new Date(m.datePublication));
+  return Timestamp.fromMillis(0);
 }
 
-async function charger() {
-  if (demo) { lireLocal(); chargeOk = true; return afficher(); }
-  try {
-    const r = await fetch(DOC + "?key=" + API_KEY, { cache: "no-store" });
-    if (admin && chargeOk) return;
-    if (r.ok) data = JSON.parse((await r.json()).fields.json.stringValue);
-    else if (r.status === 404) lireLocal();
-    else throw new Error(r.status);
-    chargeOk = true;
-    afficher();
-  } catch (e) {
-    afficher();
-    document.querySelector('[data-k="info"]').textContent = "Le contenu n’a pas pu être chargé. Rechargez la page.";
+function erreurBase(e) {
+  console.error(e);
+  toast('Erreur de base de données : ' + (e.code || e.message), 'error');
+}
+
+/* N'écrit dans Firestore que les messages ajoutés, modifiés ou supprimés */
+function sauvegarderMessages(liste) {
+  const avant = new Map(cacheMessages.map(m => [m.id, JSON.stringify(m)]));
+  const ops = [];
+  liste.forEach(m => {
+    if (avant.get(m.id) !== JSON.stringify(m)) {
+      ops.push(b => b.set(doc(db, 'messages', m.id), { ...m, publieLe: datePublique(m) }));
+    }
+    avant.delete(m.id);
+  });
+  avant.forEach((_, id) => ops.push(b => b.delete(doc(db, 'messages', id))));
+  const gardes = new Set(liste.flatMap(m => (m.pj || []).map(f => f.id)));
+  cacheMessages.flatMap(m => m.pj || []).filter(f => !gardes.has(f.id)).forEach(f => {
+    for (let n = 0; n < f.n; n++) ops.push(b => b.delete(doc(db, 'fichiers', f.id + '_' + n)));
+  });
+  cacheMessages = structuredClone(liste);
+  for (let i = 0; i < ops.length; i += 400) {
+    const lot = writeBatch(db);
+    ops.slice(i, i + 400).forEach(op => op(lot));
+    lot.commit().catch(erreurBase);
   }
 }
 
-function changer() { modifie = true; $("etat").textContent = "Modifications non enregistrées"; }
-
-function texte(el, valeur, maj) {
-  el.textContent = valeur;
-  el.classList.add("editable");
-  if (edition) {
-    el.setAttribute("contenteditable", "plaintext-only");
-    el.oninput = () => { maj(el.innerText); changer(); };
-  } else el.removeAttribute("contenteditable");
-  return el;
+function initSettings() { return { ...cacheSettings }; }
+function sauvegarderSettings(s) {
+  cacheSettings = { nomCollege: s.nomCollege, ville: s.ville };
+  setDoc(doc(db, 'parametres', 'college'), cacheSettings).catch(erreurBase);
 }
 
-function creer(tag, classe) { const e = document.createElement(tag); if (classe) e.className = classe; return e; }
-
-function bouton(libelle, action) {
-  const b = creer("button", "btn secondaire");
-  b.textContent = libelle; b.onclick = action; return b;
+function rafraichir() {
+  if (!estPageAdmin()) rendrePublic();
+  else if (estConnecte()) {
+    if (etat.adminTab === 'dashboard') rendreDashboard();
+    else if (etat.adminTab === 'messages' && etat.adminSubView === 'list') rendreListeAdmin();
+  }
 }
 
-function estBloque(s) {
-  const t = Date.now();
-  return !!s.bloque || (!!s.fin && t < new Date(s.fin) && (!s.debut || t >= new Date(s.debut)));
+/* L'admin lit tout ; le public seulement les messages déjà publiés */
+function ecouterMessages() {
+  if (arretMessages) arretMessages();
+  cacheMessages = [];
+  const col = collection(db, 'messages');
+  const source = auth.currentUser ? col
+    : query(col, where('publieLe', '<=', Timestamp.fromMillis(Date.now() - 60000)));
+  arretMessages = onSnapshot(source, snap => {
+    cacheMessages = snap.docs.map(d => { const { publieLe, ...m } = d.data(); return m; });
+    rafraichir();
+  }, erreurBase);
 }
 
-function afficher() {
-  document.body.classList.toggle("construction", edition);
-  document.querySelectorAll("[data-k]").forEach(el =>
-    texte(el, data.textes[el.dataset.k], v => data.textes[el.dataset.k] = v));
-  $("info").hidden = !edition && !data.textes.info.trim();
-  $("barre").hidden = !admin;
-  $("bAdmin").hidden = admin;
-  $("bMode").textContent = edition ? "Voir le résultat" : "Modifier librement";
-
-  afficherMessages();
-
-  $("grille").replaceChildren(...data.sites.map((s, i) => {
-    const bloque = estBloque(s);
-    const c = creer("article", bloque ? "carte urgent" : "carte");
-    if (bloque) { const b = creer("span", "badge"); b.textContent = "Indisponible"; c.append(b); }
-    if (s.img) { const im = creer("img"); im.src = s.img; im.alt = ""; c.append(im); }
-    if (s.cat || edition) c.append(texte(creer("span", "badge"), s.cat, v => s.cat = v));
-    if (s.secret) { const b = creer("span", "badge"); b.textContent = "Accès protégé"; c.append(b); }
-    c.append(texte(creer("h2"), s.nom, v => s.nom = v));
-    c.append(texte(creer("p"), s.desc, v => s.desc = v));
-    if (bloque) c.append(texte(creer("p"), s.msg || "Plateforme temporairement indisponible.", v => s.msg = v));
-    if (edition && !bloque && s.fin && new Date(s.fin) > Date.now()) {
-      const prevu = creer("p"); prevu.textContent = "Blocage programmé le " + new Date(s.debut).toLocaleString("fr-FR"); c.append(prevu);
-    }
-    const lib = texte(creer("span"), s.bouton || "Ouvrir", v => s.bouton = v);
-    const a = creer(edition || bloque ? "span" : "a", "btn");
-    a.onclick = e => {
-      if (estBloque(s)) { e.preventDefault(); return afficher(); }
-      if (edition) return;
-      if (s.secret) { e.preventDefault(); return demanderPass(s); }
-      if (!a.href || !s.mode || s.mode === "dehors") return;
-      e.preventDefault();
-      if (s.mode === "dedans") return ouvrirDedans(s.url);
-      lancer(s.url, "choix");
-    };
-    if (!edition && !bloque && s.secret) { a.tabIndex = 0; a.onkeydown = e => { if (e.key === "Enter") a.click(); }; }
-    if (!edition && !bloque && /^https?:\/\//i.test(s.url)) { a.href = s.url; a.target = "_blank"; a.rel = "noopener"; }
-    a.append(lib); if (edition || !bloque) c.append(a);
-    if (edition) {
-      const d = creer("div", "actions");
-      d.append(bouton("Modifier", () => ouvrir(i)),
-        bouton(bloque ? "Débloquer" : "Bloquer", () => {
-          if (bloque) { s.debut = s.fin = ""; }
-          s.bloque = !bloque; changer(); afficher();
-        }),
-        bouton("Monter", () => { if (i) { data.sites.splice(i - 1, 0, data.sites.splice(i, 1)[0]); changer(); afficher(); } }),
-        bouton("Supprimer", () => { if (confirm("Supprimer « " + s.nom + " » ?")) { data.sites.splice(i, 1); changer(); afficher(); } }));
-      c.append(d);
-    }
-    return c;
-  }));
+function chargerLus() {
+  try { return JSON.parse(localStorage.getItem(CLE_LU) || '[]'); } catch { return []; }
+}
+function marquerLu(id) {
+  const lus = chargerLus();
+  if (!lus.includes(id)) { lus.push(id); localStorage.setItem(CLE_LU, JSON.stringify(lus)); }
 }
 
-/* Chiffrement : l'adresse protégée n'est jamais enregistrée en clair */
-const b64 = o => btoa(String.fromCharCode(...new Uint8Array(o)));
-const octets = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
-async function cle(pass, sel) {
-  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
-  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sel, iterations: 250000, hash: "SHA-256" },
-    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+/* ============================================================
+   UTILITAIRES
+   ============================================================ */
+function echapperHTML(str) {
+  const d = document.createElement('div');
+  d.textContent = String(str == null ? '' : str);
+  return d.innerHTML;
 }
-async function chiffrer(url, pass) {
-  const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
-  const txt = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await cle(pass, sel), new TextEncoder().encode(url));
-  return { sel: b64(sel), iv: b64(iv), txt: b64(txt) };
+function extraireTexte(html) {
+  const d = document.createElement('div');
+  d.innerHTML = html || '';
+  return (d.textContent || '').replace(/\s+/g, ' ').trim();
 }
-async function dechiffrer(x, pass) {
-  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: octets(x.iv) }, await cle(pass, octets(x.sel)), octets(x.txt));
-  return new TextDecoder().decode(clair);
-}
-
-function lancer(url, mode = "dehors") {
-  $("bDedans").hidden = mode === "dehors";
-  $("bDehors").hidden = mode === "dedans";
-  $("bDedans").onclick = () => { $("dChoix").close(); ouvrirDedans(url); };
-  $("bDehors").onclick = () => { $("dChoix").close(); window.open(url, "_blank", "noopener"); };
-  $("dChoix").showModal();
-}
-
-function demanderPass(s) {
-  $("fPass").reset(); $("errPass").textContent = "";
-  $("fPass").onsubmit = async e => {
-    e.preventDefault();
-    let url;
-    try { url = await dechiffrer(s.secret, $("saisie").value); }
-    catch (err) { return $("errPass").textContent = "Mot de passe incorrect."; }
-    $("dPass").close();
-    if (!estBloque(s)) lancer(url, s.mode);
-  };
-  $("dPass").showModal();
-}
-
-let messageCourant = null;
-function ouvrirMessage(i) {
-  messageCourant = i;
-  const m = (data.messages || [])[i] || {};
-  $("mType").value = m.type || ""; $("mTitre").value = m.titre || ""; $("mTexte").value = m.texte || "";
-  $("dMsg").showModal();
-}
-$("bMsg").onclick = () => ouvrirMessage(null);
-$("fMsg").onsubmit = e => {
-  e.preventDefault();
-  const m = { type: $("mType").value, titre: $("mTitre").value.trim(), texte: $("mTexte").value.trim() };
-  data.messages = data.messages || [];
-  if (messageCourant === null) data.messages.push(m); else data.messages[messageCourant] = m;
-  $("dMsg").close(); changer(); afficher();
-};
-
-function afficherMessages() {
-  $("messages").replaceChildren(...(data.messages || []).map((m, i) => {
-    const boite = creer("div", "info " + m.type), corps = creer("div", "corps");
-    boite.setAttribute("role", m.type === "alerte" ? "alert" : "note");
-    corps.append(texte(creer("h2"), m.titre, v => m.titre = v), texte(creer("p"), m.texte, v => m.texte = v));
-    if (edition) {
-      const d = creer("div", "actions");
-      d.append(bouton("Modifier", () => ouvrirMessage(i)),
-        bouton("Supprimer", () => { if (confirm("Supprimer ce message ?")) { data.messages.splice(i, 1); changer(); afficher(); } }));
-      corps.append(d);
-    }
-    boite.append(corps);
-    return boite;
-  }));
-}
-
-function ouvrirDedans(url) {
-  $("vue").src = url; $("lienCadre").href = url; $("cadre").hidden = false;
-}
-$("bRetour").onclick = () => { $("cadre").hidden = true; $("vue").src = "about:blank"; };
-
-function ouvrir(i) {
-  courant = i;
-  const s = data.sites[i] || {};
-  $("fSite").reset(); $("errSite").textContent = "";
-  for (const k of ["nom", "url", "desc", "cat", "debut", "fin", "msg"]) $(k).value = s[k] || "";
-  $("bloque").checked = !!s.bloque;
-  $("mode").value = s.mode || "dehors";
-  $("dSite").showModal();
-}
-
-/* Réduit l'image pour qu'elle tienne dans la base de données */
-async function reduire(fichier) {
-  const image = await createImageBitmap(fichier);
-  const k = Math.min(1, 480 / image.width, 480 / image.height);
-  const c = creer("canvas");
-  c.width = Math.round(image.width * k); c.height = Math.round(image.height * k);
-  const x = c.getContext("2d");
-  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
-  x.drawImage(image, 0, 0, c.width, c.height);
-  return c.toDataURL("image/jpeg", .75);
-}
-
-$("fSite").onsubmit = async e => {
-  e.preventDefault();
-  const debut = $("debut").value, fin = $("fin").value;
-  if (debut && !fin) return $("errSite").textContent = "Indiquez la date de fin du blocage.";
-  if (debut && fin <= debut) return $("errSite").textContent = "La fin doit être après le début.";
-  const s = { ...data.sites[courant] };
-  const url = $("url").value.trim(), pass = $("pass").value;
-  const garder = s.secret && !url && !pass && !$("sansPass").checked;
-  if (!garder && !/^https?:\/\//i.test(url)) return $("errSite").textContent = "Saisissez une adresse commençant par https://";
-  if (!garder && s.secret && !pass && !$("sansPass").checked) return $("errSite").textContent = "Saisissez aussi le mot de passe.";
-  for (const k of ["nom", "url", "desc", "cat", "debut", "fin", "msg"]) s[k] = $(k).value.trim();
-  s.bloque = $("bloque").checked;
-  s.mode = $("mode").value;
-  if ($("sansPass").checked) delete s.secret;
-  else if (pass) { s.secret = await chiffrer(url, pass); }
-  if (s.secret) delete s.url;
-  try {
-    if ($("sansImg").checked) s.img = "";
-    if ($("img").files[0]) s.img = await reduire($("img").files[0]);
-  } catch (err) { return $("errSite").textContent = "Image illisible. Essayez un fichier JPG ou PNG."; }
-  if (courant === null) data.sites.push(s); else data.sites[courant] = s;
-  $("dSite").close(); changer(); afficher();
-};
-
-$("bAdmin").onclick = () => {
-  if (demo) { admin = edition = true; $("etat").textContent = "Mode test (sans Firebase)"; return afficher(); }
-  $("dLogin").showModal();
-};
-
-$("fLogin").onsubmit = async e => {
-  e.preventDefault();
-  $("errLogin").textContent = "";
-  try {
-    const r = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=" + API_KEY, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: $("mail").value, password: $("mdp").value, returnSecureToken: true })
+function nettoyerHTML(html) {
+  if (!html) return '';
+  const doc = new DOMParser().parseFromString('<div>' + html + '</div>', 'text/html');
+  const c = doc.body.firstChild;
+  c.querySelectorAll('script, style, iframe, object, embed, link, meta').forEach(el => el.remove());
+  c.querySelectorAll('*').forEach(el => {
+    [...el.attributes].forEach(a => {
+      if (/^on/i.test(a.name) || /javascript:/i.test(a.value)) el.removeAttribute(a.name);
     });
-    if (!r.ok) throw new Error();
-    token = (await r.json()).idToken;
-  } catch (err) { return $("errLogin").textContent = "Connexion impossible. Vérifiez l’e-mail et le mot de passe."; }
-  $("mdp").value = ""; $("dLogin").close();
-  admin = edition = true; afficher();
-};
+  });
+  return c.innerHTML;
+}
+function formaterDate(iso, avecHeure = false) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const opts = { day: '2-digit', month: '2-digit', year: 'numeric' };
+  if (avecHeure) { opts.hour = '2-digit'; opts.minute = '2-digit'; }
+  return d.toLocaleDateString('fr-FR', opts);
+}
+function toInputDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function fromInputDateTime(val) {
+  if (!val) return null;
+  const d = new Date(val);
+  return isNaN(d) ? null : d.toISOString();
+}
+function genId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
 
-$("bSave").onclick = async () => {
-  if (!chargeOk) return $("etat").textContent = "Contenu non chargé : rechargez la page avant de modifier.";
-  const json = JSON.stringify(data);
-  if (new Blob([json]).size > 900000) return $("etat").textContent = "Trop d’images : retirez-en une.";
-  $("etat").textContent = "Enregistrement…";
-  try {
-    if (demo) localStorage.setItem(LOCAL, json);
-    else {
-      const r = await fetch(DOC, { method: "PATCH",
-        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ fields: { json: { stringValue: json } } }) });
-      if (r.status === 401 || r.status === 403) {
-        $("etat").textContent = "Accès refusé : reconnectez-vous puis enregistrez.";
-        return $("dLogin").showModal();
-      }
-      if (!r.ok) throw new Error();
+/* Statut effectif d'un message (selon dates) */
+function statutEffectif(msg) {
+  if (msg.statut === 'archive') return 'archive';
+  if (msg.statut === 'brouillon') return 'brouillon';
+  const now = Date.now();
+  if (msg.dateExpiration && new Date(msg.dateExpiration).getTime() < now) return 'archive';
+  if (msg.datePublication && new Date(msg.datePublication).getTime() > now) return 'planifie';
+  return 'publie';
+}
+
+/* ============================================================
+   PIÈCES JOINTES
+   ============================================================ */
+const MORCEAU = 900000, MAX_PJ = 5, MAX_OCTETS = 5 * 1024 * 1024;
+let pjEditeur = [];
+let urlApercu = null;
+
+function bouton(texte, action) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn--secondaire btn--petit';
+  b.textContent = texte;
+  b.addEventListener('click', action);
+  return b;
+}
+function ligne(f, ...boutons) {
+  const l = document.createElement('div');
+  l.className = 'pj__ligne';
+  const nom = document.createElement('span');
+  nom.className = 'pj__nom';
+  nom.textContent = `📎 ${f.nom} (${Math.max(1, Math.round(f.taille / 1024))} Ko)`;
+  l.append(nom, ...boutons);
+  return l;
+}
+function rendrePjEditeur() {
+  const z = document.getElementById('ed-pj-liste');
+  z.replaceChildren(...pjEditeur.map((f, i) =>
+    ligne(f, bouton('Retirer', () => { pjEditeur.splice(i, 1); rendrePjEditeur(); }))));
+}
+function ajouterPj(e) {
+  for (const file of e.target.files) {
+    if (pjEditeur.length >= MAX_PJ) { toast('5 pièces jointes au maximum.', 'error'); break; }
+    if (file.size > MAX_OCTETS) { toast(file.name + ' dépasse 5 Mo.', 'error'); continue; }
+    pjEditeur.push({ id: crypto.randomUUID(), nom: file.name, type: file.type, taille: file.size,
+                     n: Math.ceil(file.size / MORCEAU), file });
+  }
+  e.target.value = '';
+  rendrePjEditeur();
+}
+/* Découpe chaque nouveau fichier en morceaux stockés dans Firestore */
+async function envoyerPj() {
+  for (const f of pjEditeur.filter(x => x.file)) {
+    toast('Envoi de ' + f.nom + '…', 'info');
+    for (let n = 0; n < f.n; n++) {
+      const octets = new Uint8Array(await f.file.slice(n * MORCEAU, (n + 1) * MORCEAU).arrayBuffer());
+      await setDoc(doc(db, 'fichiers', f.id + '_' + n), { d: Bytes.fromUint8Array(octets) });
     }
-    modifie = false; $("etat").textContent = "Enregistré";
-  } catch (e) { $("etat").textContent = "Échec de l’enregistrement. Réessayez."; }
-};
+  }
+  return pjEditeur.map(({ file, ...f }) => f);
+}
+async function lireFichier(f) {
+  if (f.file) return f.file;
+  const parts = await Promise.all(Array.from({ length: f.n }, (_, n) => getDoc(doc(db, 'fichiers', f.id + '_' + n))));
+  return new Blob(parts.map(p => p.data().d.toUint8Array()), { type: f.type || 'application/octet-stream' });
+}
+const pjIllisible = e => { console.error(e); toast('Impossible de lire ce fichier. Vous pouvez signaler le problème.', 'error'); };
 
-$("bMode").onclick = () => { edition = !edition; afficher(); };
-$("bAjout").onclick = () => ouvrir(null);
-$("bQuit").onclick = () => location.reload();
-window.onbeforeunload = e => { if (modifie) e.preventDefault(); };
+async function telechargerPj(f) {
+  try {
+    const url = URL.createObjectURL(await lireFichier(f));
+    const a = document.createElement('a');
+    a.href = url; a.download = f.nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { pjIllisible(e); }
+}
+function ouvrirFenetre(titre, contenu, ...boutons) {
+  document.getElementById('modal-title').textContent = titre;
+  document.getElementById('modal-body').replaceChildren(contenu);
+  document.getElementById('modal-footer').replaceChildren(...boutons, bouton('Fermer', fermerModal));
+  document.getElementById('modal-overlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+async function apercuPj(f) {
+  try {
+    const blob = await lireFichier(f);
+    const ext = f.nom.split('.').pop().toLowerCase();
+    const vue = document.createElement('div');
+    vue.className = 'pj-vue';
+    let el, extra = [];
+    if (urlApercu) URL.revokeObjectURL(urlApercu);
+    const lien = type => (urlApercu = URL.createObjectURL(new Blob([blob], { type })));
+    if (ext === 'pdf') {
+      el = document.createElement('iframe'); el.title = f.nom; el.src = lien('application/pdf');
+      extra = [bouton('Ouvrir dans un onglet', () => window.open(urlApercu, '_blank'))];
+    } else if (/^(image|video|audio)\//.test(f.type)) {
+      el = document.createElement(f.type.startsWith('image') ? 'img' : f.type.split('/')[0]);
+      el.controls = true; el.alt = f.nom; el.src = lien(f.type);
+    } else if (f.type.startsWith('text/') || ['txt', 'csv', 'md', 'json'].includes(ext)) {
+      el = document.createElement('pre'); el.textContent = await blob.text();
+    } else {
+      el = document.createElement('p'); el.textContent = 'Aperçu non disponible pour ce format. Téléchargez le fichier.';
+    }
+    vue.appendChild(el);
+    ouvrirFenetre(f.nom, vue, ...extra, bouton('Télécharger', () => telechargerPj(f)));
+  } catch (e) { pjIllisible(e); }
+}
+function signalerPj(msg, f) {
+  const z = document.createElement('div');
+  z.innerHTML = `<div class="field"><label class="field__label" for="sig-motif">Problème</label>
+    <select class="field__select" id="sig-motif"><option>Le fichier ne s’ouvre pas</option><option>Le contenu est illisible</option>
+    <option>Mauvais fichier</option><option>Autre</option></select></div>
+    <div class="field"><label class="field__label" for="sig-texte">Précisions (facultatif, sans information personnelle)</label>
+    <textarea class="field__textarea" id="sig-texte" maxlength="500" rows="4"></textarea></div>`;
+  const envoi = bouton('Envoyer', () => {
+    envoi.disabled = true;
+    addDoc(collection(db, 'signalements'), {
+      titre: msg.titre.slice(0, 200), fichier: f.nom.slice(0, 200),
+      motif: z.querySelector('#sig-motif').value, commentaire: z.querySelector('#sig-texte').value.trim(),
+      date: Timestamp.now()
+    }).then(() => { fermerModal(); toast('Problème signalé. Merci.', 'success'); })
+      .catch(e => { envoi.disabled = false; erreurBase(e); });
+  });
+  ouvrirFenetre('Signaler un problème de lecture', z, envoi);
+}
+function afficherPj(zone, msg) {
+  if (!msg.pj || !msg.pj.length) return;
+  const boite = document.createElement('div');
+  boite.className = 'pj';
+  boite.append(...msg.pj.map(f => ligne(f,
+    bouton('Aperçu', () => apercuPj(f)),
+    bouton('Télécharger', () => telechargerPj(f)),
+    bouton('Signaler un problème de lecture', () => signalerPj(msg, f)))));
+  zone.appendChild(boite);
+}
 
-charger();
-/* Actualise les blocages chaque minute (page visible) */
-setInterval(() => { if (!admin && !document.hidden) charger(); }, 60000);
+/* ============================================================
+   PROBLÈMES SIGNALÉS
+   ============================================================ */
+function rendreSignalements(snap) {
+  document.getElementById('tab-count-signalements').textContent = snap.size;
+  document.getElementById('signal-empty').hidden = snap.size > 0;
+  const docs = [...snap.docs].sort((a, b) => b.data().date.toMillis() - a.data().date.toMillis());
+  document.getElementById('signal-list').replaceChildren(...docs.map(d => {
+    const x = d.data();
+    const el = document.createElement('div');
+    el.className = 'admin-item';
+    el.innerHTML = `<div class="admin-item__body"><div class="admin-item__title">${echapperHTML(x.motif)}</div>
+      <div>${echapperHTML(x.commentaire)}</div>
+      <div class="admin-item__meta">${echapperHTML(x.titre)} · ${echapperHTML(x.fichier)} · ${formaterDate(x.date.toDate().toISOString(), true)}</div></div>`;
+    el.appendChild(bouton('Marquer comme traité', () => deleteDoc(d.ref).catch(erreurBase)));
+    return el;
+  }));
+}
+
+/* ============================================================
+   PIED DE PAGE
+   ============================================================ */
+const PIED_DEFAUT = { devise: 'Liberté · Égalité · Fraternité', nom: '', contact: '', texte: '', liens: '',
+                      fond: '#ffffff', couleur: '#161616', bord: '#000091', align: 'center' };
+const CHAMPS_PIED = { devise: 'pied-devise', nom: 'pied-nom', contact: 'pied-set-contact', texte: 'pied-set-texte',
+                      liens: 'pied-set-liens', fond: 'pied-fond', couleur: 'pied-couleur', bord: 'pied-bord', align: 'pied-align' };
+let cachePied = { ...PIED_DEFAUT };
+
+function remplirPied() {
+  Object.entries(CHAMPS_PIED).forEach(([k, id]) => document.getElementById(id).value = cachePied[k]);
+}
+function appliquerPied() {
+  const p = cachePied, pied = document.querySelector('.site-footer');
+  Object.assign(pied.style, { background: p.fond, color: p.couleur, borderTopColor: p.bord, textAlign: p.align,
+                              justifyContent: p.align });
+  const devise = pied.querySelector('.site-footer__devise');
+  devise.textContent = p.devise;
+  devise.style.color = 'inherit';
+  document.getElementById('pied-contact').textContent = p.contact;
+  document.getElementById('pied-texte').textContent = p.texte;
+  document.getElementById('pied-liens').replaceChildren(...p.liens.split('\n').map(l => {
+    const [texte, url] = l.split('|').map(v => (v || '').trim());
+    if (!texte || !/^(https?:|mailto:|tel:)/i.test(url)) return '';
+    const a = document.createElement('a');
+    a.href = url; a.textContent = texte; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }));
+  majIdentites();
+}
+
+/* ============================================================
+   TOAST
+   ============================================================ */
+function toast(message, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = 'toast toast--' + type;
+  el.textContent = message;
+  c.appendChild(el);
+  setTimeout(() => {
+    el.classList.add('is-out');
+    setTimeout(() => el.remove(), 250);
+  }, 2800);
+}
+
+/* ============================================================
+   RENDU PUBLIC — cartes
+   ============================================================ */
+function creerCarteMessage(msg, opts = {}) {
+  const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
+  const texte = extraireTexte(msg.contenu);
+  const extrait = texte.length > 170 ? texte.slice(0, 170).trim() + '…' : texte;
+  const estPublie = statutEffectif(msg) === 'publie';
+  const estEpingle = msg.epingle && estPublie;
+
+  const card = document.createElement('article');
+  card.className = 'message-card' + (estEpingle ? ' is-pinned' : '');
+  if (!opts.apercu) {
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.setAttribute('aria-expanded', 'false');
+  } else {
+    card.classList.add('is-open');
+  }
+
+  const badgeEpingle = estEpingle
+    ? `<span class="badge badge--epingle">Épinglé</span>` : '';
+  const badgePublic = msg.public && msg.public !== 'tous'
+    ? `<span class="badge badge--info">${PUBLICS[msg.public]}</span>` : '';
+  const tagsHTML = (msg.tags && msg.tags.length)
+    ? `<div class="message-card__tags">${msg.tags.map(t => `<span class="tag">#${echapperHTML(t)}</span>`).join('')}</div>`
+    : '';
+
+  card.innerHTML = `
+    <div class="message-card__header">
+      <div class="message-card__header-left">
+        <span class="badge ${cat.classe}">${cat.label}</span>
+        ${badgeEpingle}
+        ${badgePublic}
+      </div>
+      <span class="message-card__date">${formaterDate(msg.date)}</span>
+    </div>
+    <div class="message-card__body">
+      <div class="message-card__title-row">
+        <span class="cadre-exclamation" aria-hidden="true">!</span>
+        <h2 class="message-card__title">${echapperHTML(msg.titre)}</h2>
+      </div>
+      <div class="message-card__excerpt">${echapperHTML(extrait)}</div>
+      <div class="message-card__full rich-content">${nettoyerHTML(msg.contenu)}</div>
+      <div class="message-card__full pj-zone"></div>
+      <div class="message-card__author">
+        Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
+        ${tagsHTML}
+      </div>
+    </div>
+    <div class="message-card__footer">
+      <span class="message-card__hint">${opts.apercu ? 'Aperçu' : 'Cliquez pour lire le message complet'}</span>
+      <div class="message-card__actions">
+        <button type="button" class="btn btn--ghost btn--petit" data-action="modal" title="Ouvrir en plein écran">Plein écran</button>
+        <button type="button" class="btn btn--ghost btn--petit" data-action="print" title="Imprimer">Imprimer</button>
+      </div>
+    </div>
+  `;
+
+  const zone = card.querySelector('.pj-zone');
+  afficherPj(zone, msg);
+  zone.addEventListener('click', e => e.stopPropagation());
+  zone.addEventListener('keydown', e => e.stopPropagation());
+
+  const hint = card.querySelector('.message-card__hint');
+  if (!opts.apercu) {
+    const basculer = (e) => {
+      if (e && e.target.closest('[data-action]')) return;
+      const open = card.classList.toggle('is-open');
+      card.setAttribute('aria-expanded', open ? 'true' : 'false');
+      hint.textContent = open ? 'Cliquez pour réduire' : 'Cliquez pour lire le message complet';
+      if (open) marquerLu(msg.id);
+    };
+    card.addEventListener('click', basculer);
+    card.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(e); }
+    });
+    card.querySelector('[data-action="modal"]').addEventListener('click', (e) => {
+      e.stopPropagation(); ouvrirModalMessage(msg);
+    });
+    card.querySelector('[data-action="print"]').addEventListener('click', (e) => {
+      e.stopPropagation(); imprimerMessage(msg);
+    });
+  }
+  return card;
+}
+
+function ouvrirModalMessage(msg) {
+  const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
+  const overlay = document.getElementById('modal-overlay');
+  const body = document.getElementById('modal-body');
+  const footer = document.getElementById('modal-footer');
+  const title = document.getElementById('modal-title');
+
+  title.textContent = msg.titre;
+  body.innerHTML = `
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
+      <span class="badge ${cat.classe}">${cat.label}</span>
+      ${msg.public && msg.public !== 'tous' ? `<span class="badge badge--info">${PUBLICS[msg.public]}</span>` : ''}
+      <span class="badge badge--info">${formaterDate(msg.date)}</span>
+    </div>
+    <div class="rich-content">${nettoyerHTML(msg.contenu)}</div>
+    <div style="margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--teal-bg);
+                border-left: 3px solid var(--bleu-france); border-radius: 0 var(--rayon) var(--rayon) 0;">
+      Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
+    </div>
+  `;
+  const zonePj = document.createElement('div');
+  body.appendChild(zonePj);
+  afficherPj(zonePj, msg);
+  footer.innerHTML = `
+    <button type="button" class="btn btn--secondaire" id="modal-print">Imprimer</button>
+    <button type="button" class="btn btn--primaire" id="modal-close-btn">Fermer</button>
+  `;
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('modal-close-btn').addEventListener('click', fermerModal);
+  document.getElementById('modal-print').addEventListener('click', () => imprimerMessage(msg));
+  marquerLu(msg.id);
+}
+
+function fermerModal() {
+  document.getElementById('modal-overlay').hidden = true;
+  document.body.style.overflow = '';
+}
+
+function imprimerMessage(msg) {
+  const w = window.open('', '_blank', 'width=800,height=900');
+  const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
+  w.document.write(`<!DOCTYPE html><html lang="fr"><head>
+    <meta charset="UTF-8"><title>${echapperHTML(msg.titre)}</title>
+    <style>
+      body{font-family:Arial,sans-serif;max-width:700px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#1e1e1e}
+      h1{color:#000091;border-bottom:2px solid #000091;padding-bottom:.5rem}
+      .meta{color:#6a6a6a;font-size:.9rem;margin-bottom:1.5rem}
+      .rich-content p{margin-bottom:.6rem}
+      .rich-content h2,.rich-content h3{color:#000091}
+      .rich-content blockquote{border-left:3px solid #000091;padding-left:.85rem;font-style:italic}
+      .author{margin-top:2rem;padding:.75rem 1rem;background:#e8edff;border-left:3px solid #000091}
+      @media print{body{margin:1cm}}
+    </style>
+  </head><body>
+    <h1>${echapperHTML(msg.titre)}</h1>
+    <div class="meta">${cat.label} · ${formaterDate(msg.date)}</div>
+    <div class="rich-content">${nettoyerHTML(msg.contenu)}</div>
+    <div class="author">Créé par : <strong>${echapperHTML(msg.auteur)}</strong></div>
+    <script>window.onload=()=>window.print();<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+/* ============================================================
+   VUE PUBLIQUE — rendu et filtres
+   ============================================================ */
+function messagesPublics() {
+  const all = chargerMessages();
+  return all.filter(m => statutEffectif(m) === 'publie');
+}
+
+function filtrerEtTrierPublic(messages) {
+  const f = etat.publicFilter;
+  let out = messages.slice();
+
+  if (f.cat !== 'tous') out = out.filter(m => m.categorie === f.cat);
+  if (f.public !== 'tous') out = out.filter(m => !m.public || m.public === 'tous' || m.public === f.public);
+
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    out = out.filter(m =>
+      (m.titre || '').toLowerCase().includes(q) ||
+      extraireTexte(m.contenu).toLowerCase().includes(q) ||
+      (m.auteur || '').toLowerCase().includes(q) ||
+      (m.tags || []).some(t => t.toLowerCase().includes(q))
+    );
+  }
+
+  if (f.sort === 'recent') out.sort((a, b) => new Date(b.date) - new Date(a.date));
+  else if (f.sort === 'ancien') out.sort((a, b) => new Date(a.date) - new Date(b.date));
+  else if (f.sort === 'titre') out.sort((a, b) => (a.titre || '').localeCompare(b.titre || '', 'fr'));
+
+  return out;
+}
+
+function rendrePillsCategories(messages) {
+  const wrap = document.getElementById('pub-categories');
+  const counts = { tous: messages.length };
+  messages.forEach(m => { counts[m.categorie] = (counts[m.categorie] || 0) + 1; });
+
+  const cats = [{ id: 'tous', label: 'Tous' }, ...Object.entries(CATEGORIES).map(([id, c]) => ({ id, label: c.label }))];
+  wrap.innerHTML = '';
+  cats.forEach(({ id, label }) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'filter-pill' + (etat.publicFilter.cat === id ? ' is-active' : '');
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', etat.publicFilter.cat === id ? 'true' : 'false');
+    const count = counts[id] || 0;
+    if (id !== 'tous' && count === 0) { btn.disabled = true; btn.style.opacity = '0.5'; btn.style.cursor = 'not-allowed'; }
+    btn.innerHTML = `${label}<span class="filter-pill__count">${count}</span>`;
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      etat.publicFilter.cat = id;
+      rendrePublic();
+    });
+    wrap.appendChild(btn);
+  });
+}
+
+function rendrePublic() {
+  const settings = initSettings();
+  document.getElementById('pub-nom-college').textContent = settings.nomCollege;
+  document.getElementById('pub-ville-college').textContent = settings.ville + ' · Éducation nationale';
+  document.getElementById('footer-college').textContent = cachePied.nom || `${settings.nomCollege} — ${settings.ville} · Espace de communication`;
+
+  const publies = messagesPublics();
+  const filtres = filtrerEtTrierPublic(publies);
+
+  // Épinglés (uniquement si pas de recherche active)
+  const epingles = etat.publicFilter.search ? [] : filtres.filter(m => m.epingle);
+  const nonEpingles = filtrerEtTrierPublic(publies).filter(m => !m.epingle || etat.publicFilter.search);
+
+  document.getElementById('pub-epingles-section').hidden = epingles.length === 0;
+  document.getElementById('pub-epingles-grid').innerHTML = '';
+  epingles.forEach(m => document.getElementById('pub-epingles-grid').appendChild(creerCarteMessage(m)));
+
+  const grid = document.getElementById('pub-grid');
+  const empty = document.getElementById('pub-empty');
+  grid.innerHTML = '';
+  if (nonEpingles.length === 0) {
+    empty.hidden = false;
+    empty.textContent = etat.publicFilter.search
+      ? 'Aucun message ne correspond à votre recherche.'
+      : 'Aucun message pour le moment.';
+  } else {
+    empty.hidden = true;
+    nonEpingles.forEach(m => grid.appendChild(creerCarteMessage(m)));
+  }
+
+  rendrePillsCategories(publies);
+}
+
+/* ============================================================
+   ADMIN — tableau de bord
+   ============================================================ */
+function rendreDashboard() {
+  const messages = chargerMessages();
+  const stats = {
+    total: messages.length,
+    publie: messages.filter(m => statutEffectif(m) === 'publie').length,
+    planifie: messages.filter(m => statutEffectif(m) === 'planifie').length,
+    brouillon: messages.filter(m => statutEffectif(m) === 'brouillon').length,
+    archive: messages.filter(m => statutEffectif(m) === 'archive').length,
+    epingle: messages.filter(m => m.epingle && statutEffectif(m) === 'publie').length
+  };
+  document.getElementById('tab-count-messages').textContent = stats.total;
+
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat-card stat-card--publie">
+      <div class="stat-card__label">Publiés</div>
+      <div class="stat-card__value">${stats.publie}</div>
+      <div class="stat-card__sub">visibles publiquement</div>
+    </div>
+    <div class="stat-card stat-card--planifie">
+      <div class="stat-card__label">Planifiés</div>
+      <div class="stat-card__value">${stats.planifie}</div>
+      <div class="stat-card__sub">à venir</div>
+    </div>
+    <div class="stat-card stat-card--brouillon">
+      <div class="stat-card__label">Brouillons</div>
+      <div class="stat-card__value">${stats.brouillon}</div>
+      <div class="stat-card__sub">en préparation</div>
+    </div>
+    <div class="stat-card stat-card--archive">
+      <div class="stat-card__label">Archivés</div>
+      <div class="stat-card__value">${stats.archive}</div>
+      <div class="stat-card__sub">masqués</div>
+    </div>
+    <div class="stat-card stat-card--epingle">
+      <div class="stat-card__label">Épinglés</div>
+      <div class="stat-card__value">${stats.epingle}</div>
+      <div class="stat-card__sub">en haut du site</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-card__label">Total</div>
+      <div class="stat-card__value">${stats.total}</div>
+      <div class="stat-card__sub">messages enregistrés</div>
+    </div>
+  `;
+
+  const recents = messages.slice().sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  const list = document.getElementById('recent-list');
+  const empty = document.getElementById('recent-empty');
+  list.innerHTML = '';
+  if (recents.length === 0) {
+    empty.hidden = false;
+  } else {
+    empty.hidden = true;
+    recents.forEach(m => list.appendChild(creerLigneAdmin(m, false)));
+  }
+}
+
+/* ============================================================
+   ADMIN — liste des messages
+   ============================================================ */
+function creerLigneAdmin(msg, avecCheckbox = true) {
+  const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
+  const st = statutEffectif(msg);
+  const stCfg = STATUTS[st];
+  const div = document.createElement('div');
+  div.className = 'admin-item' +
+    (st === 'brouillon' ? ' admin-item--brouillon' : '') +
+    (st === 'planifie'  ? ' admin-item--planifie' : '') +
+    (st === 'archive'   ? ' admin-item--archive' : '') +
+    (msg.categorie === 'urgent' ? ' admin-item--urgent' : '');
+
+  const metaModif = msg.dateModif ? ` · modifié ${formaterDate(msg.dateModif, true)}` : '';
+  const datePub = msg.datePublication && st === 'planifie'
+    ? ` · publication ${formaterDate(msg.datePublication, true)}` : '';
+
+  const checkbox = avecCheckbox
+    ? `<input type="checkbox" class="admin-item__check" data-id="${echapperHTML(msg.id)}"
+              aria-label="Sélectionner ${echapperHTML(msg.titre)}" ${etat.selectedIds.has(msg.id) ? 'checked' : ''} />`
+    : '';
+
+  div.innerHTML = `
+    ${checkbox}
+    <div class="admin-item__body">
+      <div class="admin-item__header">
+        <span class="badge ${cat.classe}">${cat.label}</span>
+        <span class="badge ${stCfg.classe}">${stCfg.label}</span>
+        ${msg.epingle ? '<span class="badge badge--epingle">Épinglé</span>' : ''}
+        <span class="admin-item__title">${echapperHTML(msg.titre)}</span>
+      </div>
+      <div class="admin-item__meta">
+        <span>✎ ${echapperHTML(msg.auteur)}</span>
+        <span>📅 ${formaterDate(msg.date, true)}${metaModif}${datePub}</span>
+      </div>
+    </div>
+    <div class="admin-item__actions">
+      <button type="button" class="btn btn--ghost btn--petit" data-action="apercu" data-id="${echapperHTML(msg.id)}">Aperçu</button>
+      <button type="button" class="btn btn--secondaire btn--petit" data-action="modifier" data-id="${echapperHTML(msg.id)}">Modifier</button>
+      <button type="button" class="btn btn--ghost btn--petit" data-action="dupliquer" data-id="${echapperHTML(msg.id)}">Dupliquer</button>
+      <button type="button" class="btn btn--ghost btn--petit" data-action="epingle" data-id="${echapperHTML(msg.id)}">${msg.epingle ? 'Désépingler' : 'Épingler'}</button>
+      <button type="button" class="btn btn--danger btn--petit" data-action="supprimer" data-id="${echapperHTML(msg.id)}">Supprimer</button>
+    </div>
+  `;
+
+  if (avecCheckbox) {
+    div.querySelector('.admin-item__check').addEventListener('change', (e) => {
+      const id = e.target.dataset.id;
+      if (e.target.checked) etat.selectedIds.add(id);
+      else etat.selectedIds.delete(id);
+      majBarreSelection();
+    });
+  }
+
+  div.querySelectorAll('[data-action]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      const id = btn.dataset.id;
+      if (action === 'modifier') ouvrirEditeur(id);
+      else if (action === 'supprimer') supprimerMessage(id);
+      else if (action === 'dupliquer') dupliquerMessage(id);
+      else if (action === 'epingle') basculerEpingle(id);
+      else if (action === 'apercu') {
+        const m = chargerMessages().find(x => x.id === id);
+        if (m) ouvrirModalMessage(m);
+      }
+    });
+  });
+
+  return div;
+}
+
+function filtrerAdmin(messages) {
+  const f = etat.adminFilter;
+  let out = messages.slice();
+
+  if (f.statut !== 'all') out = out.filter(m => statutEffectif(m) === f.statut);
+  if (f.cat !== 'all') out = out.filter(m => m.categorie === f.cat);
+
+  if (f.search) {
+    const q = f.search.toLowerCase();
+    out = out.filter(m =>
+      (m.titre || '').toLowerCase().includes(q) ||
+      extraireTexte(m.contenu).toLowerCase().includes(q) ||
+      (m.auteur || '').toLowerCase().includes(q) ||
+      (m.tags || []).some(t => t.toLowerCase().includes(q))
+    );
+  }
+  out.sort((a, b) => new Date(b.date) - new Date(a.date));
+  return out;
+}
+
+function rendreListeAdmin() {
+  const messages = chargerMessages();
+  const filtres = filtrerAdmin(messages);
+  const list = document.getElementById('admin-list');
+  const empty = document.getElementById('admin-empty');
+
+  // Purge sélection si IDs n'existent plus
+  const ids = new Set(messages.map(m => m.id));
+  [...etat.selectedIds].forEach(id => { if (!ids.has(id)) etat.selectedIds.delete(id); });
+
+  list.innerHTML = '';
+  if (filtres.length === 0) {
+    empty.hidden = false;
+    empty.textContent = messages.length === 0
+      ? 'Aucun message. Cliquez sur « + Nouveau message » pour en créer un.'
+      : 'Aucun message ne correspond aux filtres.';
+  } else {
+    empty.hidden = true;
+    filtres.forEach(m => list.appendChild(creerLigneAdmin(m, true)));
+  }
+
+  majBarreSelection();
+  document.getElementById('tab-count-messages').textContent = messages.length;
+}
+
+function majBarreSelection() {
+  const bar = document.getElementById('bulk-bar');
+  if (etat.selectedIds.size === 0) {
+    bar.hidden = true;
+  } else {
+    bar.hidden = false;
+    document.getElementById('bulk-count').textContent =
+      `${etat.selectedIds.size} message${etat.selectedIds.size > 1 ? 's' : ''} sélectionné${etat.selectedIds.size > 1 ? 's' : ''}`;
+  }
+}
+
+/* ============================================================
+   ADMIN — actions messages
+   ============================================================ */
+function supprimerMessage(id) {
+  if (!confirm('Supprimer définitivement ce message ?')) return;
+  sauvegarderMessages(chargerMessages().filter(m => m.id !== id));
+  etat.selectedIds.delete(id);
+  rendreListeAdmin();
+  rendreDashboard();
+  toast('Message supprimé.', 'success');
+}
+
+function dupliquerMessage(id) {
+  const messages = chargerMessages();
+  const src = messages.find(m => m.id === id);
+  if (!src) return;
+  const copie = {
+    ...src,
+    id: genId(),
+    titre: 'Copie de ' + src.titre,
+    statut: 'brouillon',
+    epingle: false,
+    date: new Date().toISOString(),
+    dateModif: null,
+    datePublication: null
+  };
+  messages.push(copie);
+  sauvegarderMessages(messages);
+  rendreListeAdmin();
+  rendreDashboard();
+  toast('Message dupliqué en brouillon.', 'success');
+}
+
+function basculerEpingle(id) {
+  const messages = chargerMessages();
+  const m = messages.find(x => x.id === id);
+  if (!m) return;
+  m.epingle = !m.epingle;
+  m.dateModif = new Date().toISOString();
+  sauvegarderMessages(messages);
+  rendreListeAdmin();
+  rendreDashboard();
+  toast(m.epingle ? 'Message épinglé.' : 'Message désépinglé.', 'success');
+}
+
+/* ============================================================
+   ADMIN — actions groupées
+   ============================================================ */
+function appliquerActionGroupee(action) {
+  if (etat.selectedIds.size === 0) return;
+  if (action === 'supprimer') {
+    if (!confirm(`Supprimer définitivement ${etat.selectedIds.size} message(s) ?`)) return;
+    sauvegarderMessages(chargerMessages().filter(m => !etat.selectedIds.has(m.id)));
+    etat.selectedIds.clear();
+    rendreListeAdmin();
+    rendreDashboard();
+    toast('Messages supprimés.', 'success');
+    return;
+  }
+  const messages = chargerMessages();
+  let n = 0;
+  messages.forEach(m => {
+    if (!etat.selectedIds.has(m.id)) return;
+    if (action === 'publie') { m.statut = 'publie'; m.datePublication = null; }
+    else if (action === 'archive') { m.statut = 'archive'; }
+    else if (action === 'brouillon') { m.statut = 'brouillon'; }
+    m.dateModif = new Date().toISOString();
+    n++;
+  });
+  sauvegarderMessages(messages);
+  etat.selectedIds.clear();
+  rendreListeAdmin();
+  rendreDashboard();
+  toast(`${n} message(s) mis à jour.`, 'success');
+}
+
+/* ============================================================
+   ÉDITEUR — ouverture / fermeture
+   ============================================================ */
+function ouvrirEditeur(id = null) {
+  etat.editingId = id;
+  etat.adminSubView = 'editor';
+  afficherSousVue();
+
+  if (id) {
+    const msg = chargerMessages().find(m => m.id === id);
+    if (!msg) { toast('Message introuvable.', 'error'); return; }
+    chargerDansEditeur(msg);
+  } else {
+    chargerNouveauDansEditeur();
+  }
+}
+
+function fermerEditeur() {
+  etat.editingId = null;
+  etat.adminSubView = 'list';
+  afficherSousVue();
+  rendreListeAdmin();
+}
+
+function chargerNouveauDansEditeur() {
+  document.getElementById('editor-title').textContent = 'Nouveau message';
+  document.getElementById('editor-subtitle').textContent = 'Rédigez votre message et configurez sa publication.';
+  document.getElementById('ed-id').value = '';
+  pjEditeur = []; rendrePjEditeur();
+  document.getElementById('ed-titre').value = '';
+  document.getElementById('ed-contenu').innerHTML = '';
+  document.getElementById('ed-auteur').value = '';
+  document.getElementById('ed-tags').value = '';
+  document.getElementById('ed-categorie').value = 'info';
+  document.getElementById('ed-public').value = 'tous';
+  document.getElementById('ed-statut').value = 'publie';
+  document.getElementById('ed-datepub').value = '';
+  document.getElementById('ed-expiration').value = '';
+  document.getElementById('ed-epingle').checked = false;
+  document.getElementById('ed-datepub-field').hidden = true;
+  nettoyerErreurs();
+  majCompteursEditeur();
+  majEtatVideEditeur();
+}
+
+function chargerDansEditeur(msg) {
+  document.getElementById('editor-title').textContent = 'Modifier le message';
+  document.getElementById('editor-subtitle').textContent = 'Créé le ' + formaterDate(msg.date, true);
+  document.getElementById('ed-id').value = msg.id;
+  pjEditeur = [...(msg.pj || [])]; rendrePjEditeur();
+  document.getElementById('ed-titre').value = msg.titre;
+  document.getElementById('ed-contenu').innerHTML = nettoyerHTML(msg.contenu);
+  document.getElementById('ed-auteur').value = msg.auteur;
+  document.getElementById('ed-tags').value = (msg.tags || []).join(', ');
+  document.getElementById('ed-categorie').value = msg.categorie || 'info';
+  document.getElementById('ed-public').value = msg.public || 'tous';
+  const st = msg.statut || 'publie';
+  document.getElementById('ed-statut').value = st;
+  document.getElementById('ed-datepub').value = msg.datePublication ? toInputDateTime(msg.datePublication) : '';
+  document.getElementById('ed-expiration').value = msg.dateExpiration ? toInputDateTime(msg.dateExpiration) : '';
+  document.getElementById('ed-epingle').checked = !!msg.epingle;
+  document.getElementById('ed-datepub-field').hidden = st !== 'planifie';
+  nettoyerErreurs();
+  majCompteursEditeur();
+  majEtatVideEditeur();
+}
+
+function afficherSousVue() {
+  const isEditor = etat.adminSubView === 'editor';
+  document.getElementById('panel-messages').hidden = isEditor;
+  document.getElementById('panel-editor').hidden = !isEditor;
+  document.getElementById('panel-dashboard').hidden = true;
+  document.getElementById('panel-settings').hidden = true;
+  if (!isEditor) {
+    document.getElementById('panel-messages').hidden = false;
+  }
+  // Sortir du mode aperçu si on revient sur liste
+  document.getElementById('editor-edit-mode').hidden = false;
+  document.getElementById('editor-preview-mode').hidden = true;
+}
+
+/* ============================================================
+   ÉDITEUR — compteurs, état vide, validation
+   ============================================================ */
+function majCompteursEditeur() {
+  const t = document.getElementById('ed-titre');
+  const c = document.getElementById('ed-contenu');
+  const a = document.getElementById('ed-auteur');
+
+  const lt = t.value.length;
+  const tc = document.getElementById('ed-titre-counter');
+  tc.textContent = `${lt} / ${MAX_TITRE}`;
+  tc.classList.toggle('is-over', lt > MAX_TITRE);
+
+  const lc = c.innerText.trim().length;
+  const cc = document.getElementById('ed-contenu-counter');
+  cc.textContent = `${lc} / ${MAX_CONTENU}`;
+  cc.classList.toggle('is-over', lc > MAX_CONTENU);
+
+  const la = a.value.length;
+  const ac = document.getElementById('ed-auteur-counter');
+  ac.textContent = `${la} / ${MAX_AUTEUR}`;
+  ac.classList.toggle('is-over', la > MAX_AUTEUR);
+}
+
+function majEtatVideEditeur() {
+  const c = document.getElementById('ed-contenu');
+  c.classList.toggle('is-empty', c.innerText.trim() === '');
+}
+
+function nettoyerErreurs() {
+  ['ed-titre-error', 'ed-contenu-error', 'ed-auteur-error'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) { el.hidden = true; el.textContent = ''; }
+  });
+  document.getElementById('ed-titre').classList.remove('is-error');
+  document.getElementById('ed-auteur').classList.remove('is-error');
+  document.getElementById('ed-contenu-wrapper').classList.remove('is-error');
+}
+
+function afficherErreur(champ, message) {
+  const el = document.getElementById(champ + '-error');
+  if (el) { el.textContent = message; el.hidden = false; }
+  if (champ === 'contenu') document.getElementById('ed-contenu-wrapper').classList.add('is-error');
+  else document.getElementById(champ).classList.add('is-error');
+}
+
+function validerEditeur() {
+  let ok = true;
+  nettoyerErreurs();
+
+  const titre = document.getElementById('ed-titre').value.trim();
+  const contenuTexte = document.getElementById('ed-contenu').innerText.trim();
+  const auteur = document.getElementById('ed-auteur').value.trim();
+
+  if (!titre) { afficherErreur('titre', 'Le titre est obligatoire.'); ok = false; }
+  else if (titre.length > MAX_TITRE) { afficherErreur('titre', `Maximum ${MAX_TITRE} caractères (actuellement ${titre.length}).`); ok = false; }
+
+  if (!contenuTexte) { afficherErreur('contenu', 'Le contenu est obligatoire.'); ok = false; }
+  else if (contenuTexte.length > MAX_CONTENU) { afficherErreur('contenu', `Maximum ${MAX_CONTENU} caractères (actuellement ${contenuTexte.length}).`); ok = false; }
+
+  if (!auteur) { afficherErreur('auteur', 'Le créateur est obligatoire.'); ok = false; }
+  else if (auteur.length > MAX_AUTEUR) { afficherErreur('auteur', `Maximum ${MAX_AUTEUR} caractères.`); ok = false; }
+
+  return ok;
+}
+
+/* ============================================================
+   ÉDITEUR — sauvegarde
+   ============================================================ */
+async function sauvegarderDepuisEditeur() {
+  if (!validerEditeur()) {
+    const err = document.querySelector('.field__error:not([hidden])');
+    if (err) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    toast('Veuillez corriger les erreurs.', 'error');
+    return;
+  }
+
+  const id = document.getElementById('ed-id').value;
+  const titre = document.getElementById('ed-titre').value.trim();
+  const contenu = nettoyerHTML(document.getElementById('ed-contenu').innerHTML);
+  const auteur = document.getElementById('ed-auteur').value.trim();
+  const tagsRaw = document.getElementById('ed-tags').value.trim();
+  const tags = tagsRaw ? tagsRaw.split(',').map(t => t.trim()).filter(Boolean) : [];
+  const categorie = document.getElementById('ed-categorie').value;
+  const public_ = document.getElementById('ed-public').value;
+  const statut = document.getElementById('ed-statut').value;
+  const datePublication = statut === 'planifie'
+    ? fromInputDateTime(document.getElementById('ed-datepub').value)
+    : null;
+  const dateExpiration = fromInputDateTime(document.getElementById('ed-expiration').value);
+  const epingle = document.getElementById('ed-epingle').checked;
+
+  if (statut === 'planifie' && !datePublication) {
+    afficherErreur('titre', '');
+    toast('Indiquez une date de publication pour un message planifié.', 'error');
+    document.getElementById('ed-datepub').focus();
+    return;
+  }
+
+  const bouton = document.getElementById('editor-save');
+  let pj;
+  bouton.disabled = true;
+  try { pj = await envoyerPj(); }
+  catch (e) { erreurBase(e); return; }
+  finally { bouton.disabled = false; }
+
+  const messages = chargerMessages();
+  const now = new Date().toISOString();
+
+  if (id) {
+    const idx = messages.findIndex(m => m.id === id);
+    if (idx !== -1) {
+      messages[idx] = {
+        ...messages[idx],
+        pj, titre, contenu, auteur, tags, categorie,
+        public: public_, statut, datePublication, dateExpiration, epingle,
+        dateModif: now
+      };
+    }
+    toast('Message modifié.', 'success');
+  } else {
+    messages.push({
+      pj, id: genId(), titre, contenu, auteur, tags, categorie,
+      public: public_, statut, datePublication, dateExpiration, epingle,
+      date: now, dateModif: null
+    });
+    toast('Message créé.', 'success');
+  }
+
+  sauvegarderMessages(messages);
+  localStorage.removeItem(CLE_BROUILLON);
+  fermerEditeur();
+  rendreDashboard();
+  rendrePublic();
+}
+
+/* ============================================================
+   ÉDITEUR — aperçu dans le panneau
+   ============================================================ */
+function basculerApercuEditeur() {
+  const editMode = document.getElementById('editor-edit-mode');
+  const previewMode = document.getElementById('editor-preview-mode');
+  const previewCard = document.getElementById('editor-preview-card');
+
+  const msg = construireMessageDepuisEditeur();
+  previewCard.innerHTML = '';
+  previewCard.appendChild(creerCarteMessage(msg, { apercu: true }));
+
+  editMode.hidden = true;
+  previewMode.hidden = false;
+}
+
+function retourEdition() {
+  document.getElementById('editor-edit-mode').hidden = false;
+  document.getElementById('editor-preview-mode').hidden = true;
+}
+
+function construireMessageDepuisEditeur() {
+  const titre = document.getElementById('ed-titre').value.trim() || '(Sans titre)';
+  const contenu = document.getElementById('ed-contenu').innerHTML || '<p><em>(Contenu vide)</em></p>';
+  const auteur = document.getElementById('ed-auteur').value.trim() || '(Créateur non renseigné)';
+  return {
+    id: 'preview',
+    pj: pjEditeur,
+    titre,
+    contenu,
+    auteur,
+    categorie: document.getElementById('ed-categorie').value,
+    public: document.getElementById('ed-public').value,
+    epingle: document.getElementById('ed-epingle').checked,
+    date: new Date().toISOString()
+  };
+}
+
+/* ============================================================
+   ÉDITEUR — commandes texte riche
+   ============================================================ */
+function execCommandRiche(cmd, val) {
+  const zone = document.getElementById('ed-contenu');
+  zone.focus();
+
+  if (cmd === 'createLink') {
+    const sel = window.getSelection();
+    if (!sel || sel.isCollapsed) {
+      toast('Sélectionnez d\'abord le texte à transformer en lien.', 'info');
+      return;
+    }
+    const url = prompt('Adresse du lien :', 'https://');
+    if (!url) return;
+    if (!/^https?:\/\//i.test(url)) { toast('Le lien doit commencer par http:// ou https://', 'error'); return; }
+    document.execCommand('createLink', false, url);
+  } else if (cmd === 'formatBlock') {
+    let actuel = '';
+    try { actuel = (document.queryCommandValue('formatBlock') || '').toLowerCase(); } catch {}
+    if (actuel === val.toLowerCase()) {
+      document.execCommand('formatBlock', false, '<p>');
+    } else {
+      const ok = document.execCommand('formatBlock', false, '<' + val + '>');
+      if (!ok) document.execCommand('formatBlock', false, val);
+    }
+  } else if (cmd === 'undo' || cmd === 'redo') {
+    document.execCommand(cmd, false, null);
+  } else {
+    document.execCommand(cmd, false, null);
+  }
+
+  majEtatVideEditeur();
+  majCompteursEditeur();
+  majBoutonsActifs();
+  planifierBrouillon();
+}
+
+function majBoutonsActifs() {
+  const zone = document.getElementById('ed-contenu');
+  const sel = window.getSelection();
+  const dansZone = sel && sel.anchorNode && (zone === sel.anchorNode || zone.contains(sel.anchorNode));
+  document.querySelectorAll('.rich-btn').forEach(btn => {
+    if (!dansZone) { btn.classList.remove('is-active'); return; }
+    const cmd = btn.dataset.cmd;
+    let actif = false;
+    try {
+      if (['bold','italic','underline','strikeThrough','insertUnorderedList','insertOrderedList','justifyLeft','justifyCenter','justifyRight'].includes(cmd)) {
+        actif = document.queryCommandState(cmd);
+      } else if (cmd === 'formatBlock') {
+        const bloc = (document.queryCommandValue('formatBlock') || '').toLowerCase();
+        actif = bloc === String(btn.dataset.val || '').toLowerCase();
+      }
+    } catch {}
+    btn.classList.toggle('is-active', actif);
+  });
+}
+
+/* ============================================================
+   BROUILLON automatique
+   ============================================================ */
+let timerBrouillon;
+function planifierBrouillon() {
+  clearTimeout(timerBrouillon);
+  timerBrouillon = setTimeout(sauvegarderBrouillon, 500);
+}
+function sauvegarderBrouillon() {
+  if (document.getElementById('ed-id').value) return; // pas en création
+  const b = {
+    titre: document.getElementById('ed-titre').value,
+    contenu: document.getElementById('ed-contenu').innerHTML,
+    auteur: document.getElementById('ed-auteur').value,
+    tags: document.getElementById('ed-tags').value,
+    categorie: document.getElementById('ed-categorie').value,
+    public: document.getElementById('ed-public').value,
+    statut: document.getElementById('ed-statut').value,
+    ts: Date.now()
+  };
+  const vide = !b.titre.trim() && !b.auteur.trim() && extraireTexte(b.contenu) === '';
+  if (vide) { localStorage.removeItem(CLE_BROUILLON); return; }
+  localStorage.setItem(CLE_BROUILLON, JSON.stringify(b));
+}
+function restaurerBrouillonSiExiste() {
+  const brut = localStorage.getItem(CLE_BROUILLON);
+  if (!brut) return false;
+  try {
+    const b = JSON.parse(brut);
+    document.getElementById('ed-titre').value = b.titre || '';
+    document.getElementById('ed-contenu').innerHTML = b.contenu || '';
+    document.getElementById('ed-auteur').value = b.auteur || '';
+    document.getElementById('ed-tags').value = b.tags || '';
+    document.getElementById('ed-categorie').value = b.categorie || 'info';
+    document.getElementById('ed-public').value = b.public || 'tous';
+    document.getElementById('ed-statut').value = b.statut || 'publie';
+    majEtatVideEditeur();
+    majCompteursEditeur();
+    toast('Brouillon restauré.', 'info');
+    return true;
+  } catch { return false; }
+}
+
+/* ============================================================
+   MODÈLES
+   ============================================================ */
+function ouvrirChoixModele() {
+  const overlay = document.getElementById('modal-overlay');
+  const body = document.getElementById('modal-body');
+  const footer = document.getElementById('modal-footer');
+  document.getElementById('modal-title').textContent = 'Insérer un modèle';
+
+  body.innerHTML = `
+    <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+      ${MODELES.map(m => `
+        <button type="button" class="btn btn--secondaire" data-modele="${m.id}"
+                style="justify-content: flex-start; text-align: left; padding: 0.85rem 1rem; height: auto; flex-direction: column; align-items: flex-start;">
+          <strong style="color: var(--bleu-france);">${echapperHTML(m.nom)}</strong>
+          <span style="font-size: 0.8rem; color: var(--texte-secondaire); font-weight: 400; margin-top: 0.2rem;">
+            ${echapperHTML(m.titre)}
+          </span>
+        </button>
+      `).join('')}
+    </div>
+  `;
+  footer.innerHTML = `<button type="button" class="btn btn--secondaire" id="modal-cancel-btn">Annuler</button>`;
+
+  overlay.hidden = false;
+  document.body.style.overflow = 'hidden';
+
+  document.getElementById('modal-cancel-btn').addEventListener('click', fermerModal);
+  body.querySelectorAll('[data-modele]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const m = MODELES.find(x => x.id === btn.dataset.modele);
+      if (!m) return;
+      const zone = document.getElementById('ed-contenu');
+      const contenuActuel = zone.innerText.trim();
+      if (contenuActuel && !confirm('Remplacer le contenu actuel par le modèle ?')) return;
+      document.getElementById('ed-titre').value = m.titre;
+      zone.innerHTML = m.contenu;
+      document.getElementById('ed-categorie').value = m.categorie;
+      majEtatVideEditeur();
+      majCompteursEditeur();
+      fermerModal();
+      toast('Modèle inséré. Complétez les champs entre [crochets].', 'info');
+    });
+  });
+}
+
+/* ============================================================
+   PARAMÈTRES
+   ============================================================ */
+function rendreSettings() {
+  const s = initSettings();
+  document.getElementById('set-nom').value = s.nomCollege;
+  document.getElementById('set-ville').value = s.ville;
+  document.getElementById('set-old-mdp').value = '';
+  document.getElementById('set-new-mdp').value = '';
+  document.getElementById('set-new-mdp2').value = '';
+  document.getElementById('set-mdp-error').hidden = true;
+}
+
+function sauvegarderSettingsCollege() {
+  const nom = document.getElementById('set-nom').value.trim();
+  const ville = document.getElementById('set-ville').value.trim();
+  if (!nom || !ville) { toast('Nom et ville obligatoires.', 'error'); return; }
+  const s = initSettings();
+  s.nomCollege = nom;
+  s.ville = ville;
+  sauvegarderSettings(s);
+  majIdentites();
+  rendrePublic();
+  toast('Paramètres enregistrés.', 'success');
+}
+
+async function changerMotDePasse() {
+  const old = document.getElementById('set-old-mdp').value;
+  const neu = document.getElementById('set-new-mdp').value;
+  const neu2 = document.getElementById('set-new-mdp2').value;
+  const err = document.getElementById('set-mdp-error');
+  err.hidden = true;
+  const echec = t => { err.textContent = t; err.hidden = false; };
+
+  if (neu.length < 8) return echec('Le nouveau mot de passe doit contenir au moins 8 caractères.');
+  if (neu !== neu2) return echec('Les deux mots de passe ne correspondent pas.');
+  try {
+    const user = auth.currentUser;
+    await reauthenticateWithCredential(user, EmailAuthProvider.credential(user.email, old));
+    await updatePassword(user, neu);
+  } catch (e) {
+    return echec(e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password'
+      ? 'Mot de passe actuel incorrect.' : 'Échec : ' + e.code);
+  }
+  ['set-old-mdp', 'set-new-mdp', 'set-new-mdp2'].forEach(id => document.getElementById(id).value = '');
+  toast('Mot de passe modifié.', 'success');
+}
+
+function exporterDonnees() {
+  const data = {
+    version: 2,
+    exporteLe: new Date().toISOString(),
+    settings: (() => {
+      const s = initSettings();
+      return { nomCollege: s.nomCollege, ville: s.ville };
+    })(),
+    messages: chargerMessages()
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `college-messages-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  toast('Export téléchargé.', 'success');
+}
+
+function importerDonnees(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!data.messages || !Array.isArray(data.messages)) throw new Error('Format invalide');
+      if (!confirm(`Importer ${data.messages.length} message(s) ? Les messages actuels seront remplacés.`)) return;
+      sauvegarderMessages(data.messages);
+      if (data.settings) {
+        const s = initSettings();
+        if (data.settings.nomCollege) s.nomCollege = data.settings.nomCollege;
+        if (data.settings.ville) s.ville = data.settings.ville;
+        sauvegarderSettings(s);
+      }
+      majIdentites();
+      rendreDashboard();
+      rendreListeAdmin();
+      rendrePublic();
+      toast(`${data.messages.length} message(s) importé(s).`, 'success');
+    } catch (err) {
+      toast('Fichier invalide : ' + err.message, 'error');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function toutEffacer() {
+  if (!confirm('Effacer TOUS les messages ? Cette action est irréversible.')) return;
+  if (!confirm('Confirmez-vous une seconde fois ? Tous les messages seront perdus.')) return;
+  sauvegarderMessages([]);
+  localStorage.removeItem(CLE_LU);
+  etat.selectedIds.clear();
+  rendreDashboard();
+  rendreListeAdmin();
+  rendrePublic();
+  toast('Tous les messages ont été effacés.', 'success');
+}
+
+/* ============================================================
+   IDENTITÉS (nom collège) partout
+   ============================================================ */
+function majIdentites() {
+  const s = initSettings();
+  const txt = `${s.nomCollege} — ${s.ville}`;
+  const ids = ['admin-college', 'login-college'];
+  ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
+  document.getElementById('pub-nom-college').textContent = s.nomCollege;
+  document.getElementById('pub-ville-college').textContent = s.ville + ' · Éducation nationale';
+  document.getElementById('footer-college').textContent = cachePied.nom || `${s.nomCollege} — ${s.ville} · Espace de communication`;
+}
+
+/* ============================================================
+   AUTHENTIFICATION
+   ============================================================ */
+function estConnecte() { return !!auth.currentUser; }
+
+/* ============================================================
+   ROUTAGE /admin
+   ============================================================ */
+function estPageAdmin() {
+  const p = window.location.pathname.toLowerCase();
+  return p.includes('/admin') || window.location.hash === '#admin';
+}
+
+function retourSite() {
+  const p = window.location.pathname.toLowerCase();
+  if (p.endsWith('/admin/') || p.endsWith('/admin')) {
+    window.location.href = '../';
+  } else if (p.endsWith('/admin.html')) {
+    window.location.href = 'index.html';
+  } else {
+    window.location.hash = '';
+    basculerVue();
+  }
+}
+
+function basculerVue() {
+  const admin = estPageAdmin();
+  const pub = document.getElementById('vue-publique');
+  const login = document.getElementById('vue-login');
+  const adminVue = document.getElementById('vue-admin');
+
+  pub.hidden = true; login.hidden = true; adminVue.hidden = true;
+
+  if (!admin) { pub.hidden = false; rendrePublic(); return; }
+  if (!estConnecte()) { login.hidden = false; return; }
+
+  adminVue.hidden = false;
+  afficherOngletAdmin(etat.adminTab);
+}
+
+function afficherOngletAdmin(tab) {
+  etat.adminTab = tab;
+  document.querySelectorAll('.admin-tab').forEach(b =>
+    b.classList.toggle('is-active', b.dataset.tab === tab));
+
+  ['dashboard', 'messages', 'settings', 'signalements'].forEach(t => {
+    document.getElementById('panel-' + t).hidden = t !== tab;
+  });
+  document.getElementById('panel-editor').hidden = true;
+
+  if (tab === 'dashboard') rendreDashboard();
+  else if (tab === 'messages') {
+    etat.adminSubView = 'list';
+    document.getElementById('panel-messages').hidden = false;
+    document.getElementById('panel-editor').hidden = true;
+    rendreListeAdmin();
+  } else if (tab === 'settings') { rendreSettings(); remplirPied(); }
+}
+
+/* ============================================================
+   INITIALISATION
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', () => {
+
+  initSettings();
+
+  /* ---- Écouteurs vue publique ---- */
+  document.getElementById('pub-search').addEventListener('input', (e) => {
+    etat.publicFilter.search = e.target.value;
+    rendrePublic();
+  });
+  document.getElementById('pub-sort').addEventListener('change', (e) => {
+    etat.publicFilter.sort = e.target.value;
+    rendrePublic();
+  });
+  document.getElementById('pub-public').addEventListener('change', (e) => {
+    etat.publicFilter.public = e.target.value;
+    rendrePublic();
+  });
+
+  /* ---- Écouteurs login ---- */
+  document.getElementById('form-login').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const id = document.getElementById('login-id').value.trim();
+    const mdp = document.getElementById('login-mdp').value;
+    const err = document.getElementById('login-error');
+
+    signInWithEmailAndPassword(auth, id, mdp).then(() => {
+      err.hidden = true;
+      document.getElementById('form-login').reset();
+    }).catch(() => {
+      err.textContent = 'E-mail ou mot de passe incorrect.';
+      err.hidden = false;
+      document.getElementById('login-mdp').focus();
+    });
+  });
+  document.getElementById('login-retour').addEventListener('click', (e) => {
+    e.preventDefault(); retourSite();
+  });
+
+  /* ---- Écouteurs admin ---- */
+  document.getElementById('btn-voir-site').addEventListener('click', (e) => {
+    e.preventDefault(); retourSite();
+  });
+  document.getElementById('btn-deconnexion').addEventListener('click', () => {
+    signOut(auth);
+    toast('Vous êtes déconnecté.', 'info');
+  });
+
+  document.querySelectorAll('.admin-tab').forEach(btn => {
+    btn.addEventListener('click', () => afficherOngletAdmin(btn.dataset.tab));
+  });
+
+  /* ---- Écouteurs liste admin ---- */
+  document.getElementById('admin-search').addEventListener('input', (e) => {
+    etat.adminFilter.search = e.target.value;
+    rendreListeAdmin();
+  });
+  document.getElementById('admin-filter-statut').addEventListener('change', (e) => {
+    etat.adminFilter.statut = e.target.value;
+    rendreListeAdmin();
+  });
+  document.getElementById('admin-filter-cat').addEventListener('change', (e) => {
+    etat.adminFilter.cat = e.target.value;
+    rendreListeAdmin();
+  });
+  document.getElementById('btn-nouveau').addEventListener('click', () => ouvrirEditeur());
+
+  document.querySelectorAll('[data-bulk]').forEach(btn => {
+    btn.addEventListener('click', () => appliquerActionGroupee(btn.dataset.bulk));
+  });
+
+  /* ---- Écouteurs éditeur ---- */
+  const edTitre = document.getElementById('ed-titre');
+  const edContenu = document.getElementById('ed-contenu');
+  const edAuteur = document.getElementById('ed-auteur');
+  const edStatut = document.getElementById('ed-statut');
+  const edDatepub = document.getElementById('ed-datepub');
+
+  edTitre.addEventListener('input', () => { majCompteursEditeur(); planifierBrouillon(); });
+  edAuteur.addEventListener('input', () => { majCompteursEditeur(); planifierBrouillon(); });
+  edContenu.addEventListener('input', () => {
+    majEtatVideEditeur(); majCompteursEditeur(); planifierBrouillon();
+  });
+  edContenu.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const texte = (e.clipboardData || window.clipboardData).getData('text/plain');
+    document.execCommand('insertText', false, texte);
+  });
+  document.addEventListener('selectionchange', majBoutonsActifs);
+
+  edStatut.addEventListener('change', () => {
+    document.getElementById('ed-datepub-field').hidden = edStatut.value !== 'planifie';
+    if (edStatut.value === 'planifie' && !edDatepub.value) {
+      const d = new Date(); d.setMinutes(d.getMinutes() + 5);
+      edDatepub.value = toInputDateTime(d.toISOString());
+    }
+  });
+
+  document.querySelectorAll('.rich-btn').forEach(btn => {
+    btn.addEventListener('mousedown', (e) => e.preventDefault());
+    btn.addEventListener('click', () => execCommandRiche(btn.dataset.cmd, btn.dataset.val));
+  });
+
+  document.getElementById('editor-save').addEventListener('click', sauvegarderDepuisEditeur);
+  document.getElementById('editor-cancel').addEventListener('click', () => {
+    if (!confirm('Abandonner les modifications ? Le brouillon automatique sera conservé.')) return;
+    fermerEditeur();
+  });
+  document.getElementById('editor-preview-btn').addEventListener('click', basculerApercuEditeur);
+  document.getElementById('editor-preview-back').addEventListener('click', retourEdition);
+  document.getElementById('btn-template').addEventListener('click', ouvrirChoixModele);
+
+  /* ---- Écouteurs paramètres ---- */
+  document.getElementById('btn-save-settings').addEventListener('click', sauvegarderSettingsCollege);
+  document.getElementById('btn-change-mdp').addEventListener('click', changerMotDePasse);
+  document.getElementById('btn-export').addEventListener('click', exporterDonnees);
+  document.getElementById('btn-import').addEventListener('click', () => {
+    document.getElementById('file-import').click();
+  });
+  document.getElementById('file-import').addEventListener('change', (e) => {
+    const f = e.target.files[0];
+    if (f) importerDonnees(f);
+    e.target.value = '';
+  });
+  document.getElementById('btn-reset').addEventListener('click', toutEffacer);
+
+  /* ---- Modale ---- */
+  document.getElementById('modal-close').addEventListener('click', fermerModal);
+  document.getElementById('modal-overlay').addEventListener('click', (e) => {
+    if (e.target.id === 'modal-overlay') fermerModal();
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !document.getElementById('modal-overlay').hidden) fermerModal();
+  });
+
+  /* ---- Identités + rendu initial ---- */
+  majIdentites();
+  basculerVue();
+
+  onSnapshot(doc(db, 'parametres', 'college'), d => {
+    if (d.exists()) cacheSettings = d.data();
+    majIdentites();
+  }, erreurBase);
+
+  let brouillonPropose = false;
+  onSnapshot(doc(db, 'parametres', 'pied'), d => {
+    cachePied = { ...PIED_DEFAUT, ...(d.data() || {}) };
+    appliquerPied();
+  }, erreurBase);
+  document.getElementById('ed-pj').addEventListener('change', ajouterPj);
+  document.getElementById('btn-pied').addEventListener('click', () => {
+    const p = {};
+    Object.entries(CHAMPS_PIED).forEach(([k, id]) => p[k] = document.getElementById(id).value.trim());
+    setDoc(doc(db, 'parametres', 'pied'), p).then(() => toast('Pied de page enregistré.', 'success')).catch(erreurBase);
+  });
+  document.getElementById('btn-pied-reset').addEventListener('click', () => {
+    if (confirm('Revenir au pied de page d’origine ?'))
+      deleteDoc(doc(db, 'parametres', 'pied')).then(() => { cachePied = { ...PIED_DEFAUT }; remplirPied(); appliquerPied(); }).catch(erreurBase);
+  });
+
+  let arretSignal = null;
+  onAuthStateChanged(auth, user => {
+    if (arretSignal) { arretSignal(); arretSignal = null; }
+    if (user) arretSignal = onSnapshot(collection(db, 'signalements'), rendreSignalements, erreurBase);
+    ecouterMessages();
+    basculerVue();
+    if (!brouillonPropose && estPageAdmin() && estConnecte() && localStorage.getItem(CLE_BROUILLON)) {
+      brouillonPropose = true;
+      setTimeout(() => {
+        if (confirm('Un brouillon non enregistré a été trouvé. Le restaurer ?')) {
+          afficherOngletAdmin('messages');
+          const b = localStorage.getItem(CLE_BROUILLON);
+          ouvrirEditeur();
+          if (b) restaurerBrouillonSiExiste();
+        } else {
+          localStorage.removeItem(CLE_BROUILLON);
+        }
+      }, 400);
+    }
+  });
+});
+
+window.addEventListener('hashchange', basculerVue);
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+const CLE_PUSH = 'BDCBZuVQZNC53VfySvZobyiSFBokTy3EiCxiwvdy3PUfEPNRTM0WGsD6iBL8R3uTlKlly-fw2xmYsHcTZdzoJWo';
+
+async function abonner() {
+  await navigator.serviceWorker.register('sw.js');
+  const reg = await navigator.serviceWorker.ready;
+  const token = await getToken(getMessaging(app), { vapidKey: CLE_PUSH, serviceWorkerRegistration: reg });
+  await setDoc(doc(db, 'abonnes', token), { le: Timestamp.now() });
+}
+
+isSupported().then(ok => {
+  if (!ok) return;
+  const btn = document.getElementById('btn-notif');
+  const actif = () => { btn.textContent = 'Notifications activées'; btn.disabled = true; };
+  btn.hidden = false;
+  if (Notification.permission === 'granted') abonner().then(actif).catch(console.error);
+  btn.addEventListener('click', async () => {
+    if (await Notification.requestPermission() !== 'granted') {
+      toast('Notifications refusées dans les réglages du navigateur.', 'error');
+      return;
+    }
+    try { await abonner(); actif(); toast('Notifications activées.', 'success'); }
+    catch (e) { erreurBase(e); }
+  });
+});
 </script>
+
 </body>
 </html>
