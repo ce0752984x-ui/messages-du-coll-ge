@@ -1029,6 +1029,12 @@ function toast(message, type = 'info') {
 /* ============================================================
    RENDU PUBLIC — cartes
    ============================================================ */
+/* "Créé le 27/12/2026 à 17:30 par …" (texte déjà échappé) */
+function signature(msg) {
+  const heure = new Date(msg.date).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+  return `Créé le ${formaterDate(msg.date)} à ${heure} par <strong>${echapperHTML(msg.auteur)}</strong>`;
+}
+
 function creerCarteMessage(msg, opts = {}) {
   const card = document.createElement('article');
   card.className = 'message-card' + (msg.epingle ? ' is-pinned' : '');
@@ -1038,6 +1044,7 @@ function creerCarteMessage(msg, opts = {}) {
         <span class="cadre-exclamation" aria-hidden="true">!</span>
         <h2 class="message-card__title">${echapperHTML(msg.titre)}</h2>
       </div>
+      <div class="message-card__author">${signature(msg)}</div>
     </div>
   `;
   if (!opts.apercu) {
@@ -1070,12 +1077,11 @@ function ouvrirModalMessage(msg) {
     <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1rem;">
       <span class="badge ${cat.classe}">${cat.label}</span>
       ${msg.public && msg.public !== 'tous' ? `<span class="badge badge--info">${PUBLICS[msg.public]}</span>` : ''}
-      <span class="badge badge--info">${formaterDate(msg.date)}</span>
     </div>
     <div class="rich-content">${nettoyerHTML(msg.contenu)}</div>
     <div style="margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--teal-bg);
                 border-left: 3px solid var(--bleu-france); border-radius: 0 var(--rayon) var(--rayon) 0;">
-      Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
+      ${signature(msg)}
     </div>
   `;
   const zonePj = document.createElement('div');
@@ -1117,9 +1123,9 @@ function imprimerMessage(msg) {
     </style>
   </head><body>
     <h1>${echapperHTML(msg.titre)}</h1>
-    <div class="meta">${cat.label} · ${formaterDate(msg.date)}</div>
+    <div class="meta">${cat.label}</div>
     <div class="rich-content">${nettoyerHTML(msg.contenu)}</div>
-    <div class="author">Créé par : <strong>${echapperHTML(msg.auteur)}</strong></div>
+    <div class="author">${signature(msg)}</div>
     <script>window.onload=()=>window.print();<\/script>
   </body></html>`);
   w.document.close();
