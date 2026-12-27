@@ -931,6 +931,7 @@ async function apercuPj(f) {
     ouvrirFenetre(f.nom, vue, ...extra, bouton('Télécharger', () => telechargerPj(f)));
   } catch (e) { pjIllisible(e); }
 }
+/* Sans fichier f : le signalement porte sur le message */
 function signalerPj(msg, f) {
   const z = document.createElement('div');
   z.innerHTML = `<div class="field"><label class="field__label" for="sig-motif">Problème</label>
@@ -941,13 +942,13 @@ function signalerPj(msg, f) {
   const envoi = bouton('Envoyer', () => {
     envoi.disabled = true;
     addDoc(collection(db, 'signalements'), {
-      titre: msg.titre.slice(0, 200), fichier: f.nom.slice(0, 200),
+      titre: msg.titre.slice(0, 200), fichier: f ? f.nom.slice(0, 200) : '(message)',
       motif: z.querySelector('#sig-motif').value, commentaire: z.querySelector('#sig-texte').value.trim(),
       date: Timestamp.now()
     }).then(() => { fermerModal(); toast('Problème signalé. Merci.', 'success'); })
       .catch(e => { envoi.disabled = false; erreurBase(e); });
   });
-  ouvrirFenetre('Signaler un problème de lecture', z, envoi);
+  ouvrirFenetre(f ? 'Signaler un problème de lecture' : 'Signaler un problème', z, envoi);
 }
 function afficherPj(zone, msg) {
   if (!msg.pj || !msg.pj.length) return;
@@ -1029,85 +1030,30 @@ function toast(message, type = 'info') {
    RENDU PUBLIC — cartes
    ============================================================ */
 function creerCarteMessage(msg, opts = {}) {
-  const cat = CATEGORIES[msg.categorie] || CATEGORIES.info;
-  const texte = extraireTexte(msg.contenu);
-  const extrait = texte.length > 170 ? texte.slice(0, 170).trim() + '…' : texte;
-  const estPublie = statutEffectif(msg) === 'publie';
-  const estEpingle = msg.epingle && estPublie;
-
   const card = document.createElement('article');
-  card.className = 'message-card' + (estEpingle ? ' is-pinned' : '');
-  if (!opts.apercu) {
-    card.setAttribute('tabindex', '0');
-    card.setAttribute('role', 'button');
-    card.setAttribute('aria-expanded', 'false');
-  } else {
-    card.classList.add('is-open');
-  }
-
-  const badgeEpingle = estEpingle
-    ? `<span class="badge badge--epingle">Épinglé</span>` : '';
-  const badgePublic = msg.public && msg.public !== 'tous'
-    ? `<span class="badge badge--info">${PUBLICS[msg.public]}</span>` : '';
-  const tagsHTML = (msg.tags && msg.tags.length)
-    ? `<div class="message-card__tags">${msg.tags.map(t => `<span class="tag">#${echapperHTML(t)}</span>`).join('')}</div>`
-    : '';
-
+  card.className = 'message-card' + (msg.epingle ? ' is-pinned' : '');
   card.innerHTML = `
-    <div class="message-card__header">
-      <div class="message-card__header-left">
-        <span class="badge ${cat.classe}">${cat.label}</span>
-        ${badgeEpingle}
-        ${badgePublic}
-      </div>
-      <span class="message-card__date">${formaterDate(msg.date)}</span>
-    </div>
     <div class="message-card__body">
       <div class="message-card__title-row">
         <span class="cadre-exclamation" aria-hidden="true">!</span>
         <h2 class="message-card__title">${echapperHTML(msg.titre)}</h2>
       </div>
-      <div class="message-card__excerpt">${echapperHTML(extrait)}</div>
-      <div class="message-card__full rich-content">${nettoyerHTML(msg.contenu)}</div>
-      <div class="message-card__full pj-zone"></div>
-      <div class="message-card__author">
-        Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
-        ${tagsHTML}
-      </div>
-    </div>
-    <div class="message-card__footer">
-      <span class="message-card__hint">${opts.apercu ? 'Aperçu' : 'Cliquez pour lire le message complet'}</span>
-      <div class="message-card__actions">
-        <button type="button" class="btn btn--ghost btn--petit" data-action="modal" title="Ouvrir en plein écran">Plein écran</button>
-        <button type="button" class="btn btn--ghost btn--petit" data-action="print" title="Imprimer">Imprimer</button>
-      </div>
     </div>
   `;
-
-  const zone = card.querySelector('.pj-zone');
-  afficherPj(zone, msg);
-  zone.addEventListener('click', e => e.stopPropagation());
-  zone.addEventListener('keydown', e => e.stopPropagation());
-
-  const hint = card.querySelector('.message-card__hint');
   if (!opts.apercu) {
-    const basculer = (e) => {
-      if (e && e.target.closest('[data-action]')) return;
-      const open = card.classList.toggle('is-open');
-      card.setAttribute('aria-expanded', open ? 'true' : 'false');
-      hint.textContent = open ? 'Cliquez pour réduire' : 'Cliquez pour lire le message complet';
-      if (open) marquerLu(msg.id);
-    };
-    card.addEventListener('click', basculer);
-    card.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); basculer(e); }
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('role', 'button');
+    card.style.cursor = 'pointer';
+    card.addEventListener('click', () => ouvrirModalMessage(msg));
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); ouvrirModalMessage(msg); }
     });
-    card.querySelector('[data-action="modal"]').addEventListener('click', (e) => {
-      e.stopPropagation(); ouvrirModalMessage(msg);
-    });
-    card.querySelector('[data-action="print"]').addEventListener('click', (e) => {
-      e.stopPropagation(); imprimerMessage(msg);
-    });
+  } else {
+    const contenu = document.createElement('div');
+    contenu.className = 'rich-content';
+    contenu.innerHTML = nettoyerHTML(msg.contenu);
+    card.querySelector('.message-card__body').appendChild(contenu);
+    afficherPj(card.querySelector('.message-card__body'), msg);
   }
   return card;
 }
@@ -1137,6 +1083,7 @@ function ouvrirModalMessage(msg) {
   afficherPj(zonePj, msg);
   footer.innerHTML = `
     <button type="button" class="btn btn--secondaire" id="modal-print">Imprimer</button>
+    <button type="button" class="btn btn--secondaire" id="modal-signaler">Signaler</button>
     <button type="button" class="btn btn--primaire" id="modal-close-btn">Fermer</button>
   `;
   overlay.hidden = false;
@@ -1144,6 +1091,7 @@ function ouvrirModalMessage(msg) {
 
   document.getElementById('modal-close-btn').addEventListener('click', fermerModal);
   document.getElementById('modal-print').addEventListener('click', () => imprimerMessage(msg));
+  document.getElementById('modal-signaler').addEventListener('click', () => signalerPj(msg));
   marquerLu(msg.id);
 }
 
