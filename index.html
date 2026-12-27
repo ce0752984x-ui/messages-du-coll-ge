@@ -6,6 +6,17 @@
   <meta name="description" content="Espace de communication du collège Romain Rolland — Dijon. Messages officiels de la direction." />
   <title>Espace de communication — Collège Romain Rolland, Dijon</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .pj { margin: 1rem 0; border: 1px solid #ddd; padding: .75rem; }
+    .pj__ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .35rem 0; }
+    .pj__nom { flex: 1; min-width: 10rem; word-break: break-word; }
+    .pj-vue img, .pj-vue video { max-width: 100%; }
+    .pj-vue iframe { width: 100%; height: 65vh; border: 0; }
+    .pj-vue pre { white-space: pre-wrap; word-break: break-word; }
+    .pied-libre { white-space: pre-line; }
+    .pied-liens { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: inherit; }
+    .site-footer a, .site-footer div { color: inherit; }
+  </style>
 </head>
 <body>
 
@@ -14,10 +25,10 @@
      ============================================================ -->
 <div id="vue-publique">
 
-  <header class="entete">
-    <div class="entete__inner">
+  <header class="site-header">
+    <div class="site-header__inner">
       <div class="brand">
-        <div class="logo" aria-hidden="true">RF</div>
+        <div class="brand__logo" aria-hidden="true">RF</div>
         <div class="brand__text">
           <div class="brand__name" id="pub-nom-college">Collège Romain Rolland</div>
           <div class="brand__sub" id="pub-ville-college">Dijon · Éducation nationale</div>
@@ -47,7 +58,7 @@
         <a class="info__lien" id="bandeau-lien-public" target="_blank" rel="noopener" hidden></a>
       </div>
     </div>
-
+	
     <p style="margin-bottom: 1.25rem;">
       <button type="button" class="btn btn--primaire" id="btn-notif" hidden>Activer les notifications</button>
     </p>
@@ -96,7 +107,7 @@
       <div id="pied-contact" class="pied-libre"></div>
       <div id="pied-texte" class="pied-libre"></div>
       <div id="pied-liens" class="pied-liens"></div>
-      <a href="#admin" class="btn btn--secondaire btn--petit" >Panel administratif</a>
+      <a href="#admin" class="btn btn--secondaire btn--petit" style="margin-top: .75rem; color: #000091; background: #fff;">Panel administratif</a>
     </div>
   </footer>
 
@@ -107,9 +118,9 @@
      ============================================================ -->
 <div id="vue-login" hidden>
 
-  <header class="entete">
+  <header class="admin-header">
     <div class="admin-header__brand">
-      <div class="logo" aria-hidden="true">RF</div>
+      <div class="admin-header__logo" aria-hidden="true">RF</div>
       <div>
         <div class="admin-header__title">Administration</div>
         <div class="admin-header__subtitle" id="login-college">Collège Romain Rolland — Dijon</div>
@@ -152,9 +163,9 @@
      ============================================================ -->
 <div id="vue-admin" hidden>
 
-  <header class="entete">
+  <header class="admin-header">
     <div class="admin-header__brand">
-      <div class="logo" aria-hidden="true">RF</div>
+      <div class="admin-header__logo" aria-hidden="true">RF</div>
       <div>
         <div class="admin-header__title">Administration</div>
         <div class="admin-header__subtitle" id="admin-college">Collège Romain Rolland — Dijon</div>
@@ -441,7 +452,7 @@
           </div>
           <div class="field">
             <label class="field__label" for="alerte-set-texte">Message</label>
-            <textarea class="field__textarea" id="alerte-set-texte" rows="2" maxlength="300"></textarea>
+            <textarea class="field__textarea" id="alerte-set-texte" rows="3" maxlength="300"></textarea>
           </div>
           <div class="form-actions">
             <button type="button" class="btn btn--secondaire" id="btn-alerte-off">Retirer l’alerte</button>
@@ -620,7 +631,7 @@ const CATEGORIES = {
 };
 
 const STATUTS = {
-  publie:    { label: 'Publié',     classe: 'badge--publie' },
+  publie:    { label: 'Publié',     classe: 'badge--planifie' },
   planifie:  { label: 'Planifié',   classe: 'badge--planifie' },
   brouillon: { label: 'Brouillon',  classe: 'badge--brouillon' },
   archive:   { label: 'Archivé',    classe: 'badge--archive' }
@@ -693,7 +704,6 @@ let etat = {
 let cacheMessages = [];
 let cacheSettings = { nomCollege: 'Collège Romain Rolland', ville: 'Dijon' };
 let arretMessages = null;
-let derniereEcoute = 0;
 
 function chargerMessages() { return structuredClone(cacheMessages); }
 
@@ -750,7 +760,6 @@ function rafraichir() {
 function ecouterMessages() {
   if (arretMessages) arretMessages();
   cacheMessages = [];
-  derniereEcoute = Date.now();
   const col = collection(db, 'messages');
   const source = auth.currentUser ? col
     : query(col, where('publieLe', '<=', Timestamp.fromMillis(Date.now() - 60000)));
@@ -1027,7 +1036,7 @@ function creerCarteMessage(msg, opts = {}) {
   const estEpingle = msg.epingle && estPublie;
 
   const card = document.createElement('article');
-  card.className = 'carte message-card' + (msg.categorie === 'urgent' ? ' urgent' : '') + (estEpingle ? ' is-pinned' : '');
+  card.className = 'message-card' + (estEpingle ? ' is-pinned' : '');
   if (!opts.apercu) {
     card.setAttribute('tabindex', '0');
     card.setAttribute('role', 'button');
@@ -1055,6 +1064,7 @@ function creerCarteMessage(msg, opts = {}) {
     </div>
     <div class="message-card__body">
       <div class="message-card__title-row">
+        <span class="cadre-exclamation" aria-hidden="true">!</span>
         <h2 class="message-card__title">${echapperHTML(msg.titre)}</h2>
       </div>
       <div class="message-card__excerpt">${echapperHTML(extrait)}</div>
@@ -1117,7 +1127,8 @@ function ouvrirModalMessage(msg) {
       <span class="badge badge--info">${formaterDate(msg.date)}</span>
     </div>
     <div class="rich-content">${nettoyerHTML(msg.contenu)}</div>
-    <div class="auteur-bloc">
+    <div style="margin-top: 1.5rem; padding: 0.75rem 1rem; background: var(--teal-bg);
+                border-left: 3px solid var(--bleu-france); border-radius: 0 var(--rayon) var(--rayon) 0;">
       Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
     </div>
   `;
@@ -1527,8 +1538,6 @@ function appliquerActionGroupee(action) {
 function ouvrirEditeur(id = null) {
   etat.editingId = id;
   etat.adminSubView = 'editor';
-  etat.adminTab = 'messages';
-  document.querySelectorAll('.admin-tab').forEach(b => b.classList.toggle('is-active', b.dataset.tab === 'messages'));
   afficherSousVue();
 
   if (id) {
@@ -1697,6 +1706,7 @@ async function sauvegarderDepuisEditeur() {
   const epingle = document.getElementById('ed-epingle').checked;
 
   if (statut === 'planifie' && !datePublication) {
+    afficherErreur('titre', '');
     toast('Indiquez une date de publication pour un message planifié.', 'error');
     document.getElementById('ed-datepub').focus();
     return;
@@ -1853,7 +1863,6 @@ function sauvegarderBrouillon() {
     categorie: document.getElementById('ed-categorie').value,
     public: document.getElementById('ed-public').value,
     statut: document.getElementById('ed-statut').value,
-    datepub: document.getElementById('ed-datepub').value,
     ts: Date.now()
   };
   const vide = !b.titre.trim() && !b.auteur.trim() && extraireTexte(b.contenu) === '';
@@ -1872,8 +1881,6 @@ function restaurerBrouillonSiExiste() {
     document.getElementById('ed-categorie').value = b.categorie || 'info';
     document.getElementById('ed-public').value = b.public || 'tous';
     document.getElementById('ed-statut').value = b.statut || 'publie';
-    document.getElementById('ed-datepub').value = b.datepub || '';
-    document.getElementById('ed-datepub-field').hidden = b.statut !== 'planifie';
     majEtatVideEditeur();
     majCompteursEditeur();
     toast('Brouillon restauré.', 'info');
@@ -2301,6 +2308,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .catch(erreurBase);
   });
 
+  // Alertes : la couleur dépend du type.
   const TYPES_ALERTE = { info: 'Information', attention: 'Attention', urgent: 'Urgent' };
   onSnapshot(doc(db, 'parametres', 'alerte'), d => {
     const a = d.data() || {};
@@ -2309,17 +2317,16 @@ document.addEventListener('DOMContentLoaded', () => {
     parId('alerte').hidden = a.actif !== true || !a.texte;
     parId('alerte-titre').textContent = a.titre || TYPES_ALERTE[type];
     parId('alerte-texte').textContent = a.texte || '';
-    if (document.activeElement !== parId('alerte-set-texte')) {
-      parId('alerte-set-texte').value = a.texte || '';
-      parId('alerte-set-type').value = type;
-    }
-    if (document.activeElement !== parId('alerte-set-titre')) parId('alerte-set-titre').value = a.titre || '';
+    if (!d.exists()) return;
+    parId('alerte-set-type').value = type;
+    parId('alerte-set-titre').value = a.titre || '';
+    parId('alerte-set-texte').value = a.texte || '';
   }, erreurBase);
   const ecrireAlerte = (actif, message) => {
     const texte = actif ? parId('alerte-set-texte').value.trim() : '';
     if (actif && !texte) return toast('Saisissez le message de l’alerte.', 'error');
-    setDoc(doc(db, 'parametres', 'alerte'), { type: parId('alerte-set-type').value,
-      titre: actif ? parId('alerte-set-titre').value.trim() : '', texte, actif })
+    const titre = actif ? parId('alerte-set-titre').value.trim() : '';
+    setDoc(doc(db, 'parametres', 'alerte'), { type: parId('alerte-set-type').value, titre, texte, actif })
       .then(() => toast(message, 'success')).catch(erreurBase);
   };
   parId('btn-alerte-on').addEventListener('click', () => ecrireAlerte(true, 'Alerte publiée.'));
@@ -2363,11 +2370,6 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.addEventListener('hashchange', basculerVue);
-
-/* Au retour sur la page, on recharge pour voir les messages planifiés */
-document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !auth.currentUser && Date.now() - derniereEcoute > 600000) ecouterMessages();
-});
 
 /* ============================================================
    NOTIFICATIONS
