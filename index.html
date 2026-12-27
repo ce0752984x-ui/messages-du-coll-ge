@@ -10,6 +10,7 @@
 <div class="barre" id="barre" hidden>
   <button class="btn" id="bMode"></button>
   <button class="btn secondaire" id="bAjout">Ajouter une plateforme</button>
+  <button class="btn secondaire" id="bMsg">Ajouter un message</button>
   <button class="btn" id="bSave">Enregistrer</button>
   <button class="btn secondaire" id="bQuit">Quitter</button>
   <span id="etat" role="status"></span>
@@ -17,6 +18,7 @@
 <header class="entete"><span class="logo" data-k="logo"></span><div><strong data-k="college"></strong><br><span data-k="ville"></span></div></header>
 <main>
   <h1 data-k="titre"></h1>
+  <div id="messages"></div>
   <div class="info" id="info"><p data-k="info"></p></div>
   <div class="grille" id="grille"></div>
 </main>
@@ -37,8 +39,11 @@
   <form id="fSite">
     <h2>Plateforme</h2>
     <label>Nom<input id="nom" required></label>
-    <label>Adresse du site<input type="url" id="url" placeholder="https://" required></label>
+    <label>Adresse du site<input type="url" id="url" placeholder="https://"></label>
     <label>Description<textarea id="desc" rows="3"></textarea></label>
+    <label>Mot de passe d’accès (facultatif)<input type="password" id="pass" autocomplete="new-password"></label>
+    <p>Plateforme déjà protégée : laissez l’adresse et le mot de passe vides pour les garder. Pour changer l’un, saisissez les deux.</p>
+    <label><input type="checkbox" id="sansPass">Retirer la protection (saisir l’adresse)</label>
     <label>Ouverture<select id="mode">
       <option value="dehors">Hors du site (nouvel onglet)</option>
       <option value="dedans">Dans le site</option>
@@ -63,6 +68,27 @@
   <div class="actions"><button class="btn" id="bDedans">Dans le site</button>
   <button class="btn" id="bDehors">Nouvel onglet</button>
   <button class="btn secondaire" onclick="dChoix.close()">Annuler</button></div>
+</dialog>
+
+<dialog id="dPass">
+  <form id="fPass">
+    <h2>Accès protégé</h2>
+    <label>Mot de passe<input type="password" id="saisie" required></label>
+    <p class="erreur" id="errPass" role="alert"></p>
+    <div class="actions"><button class="btn">Valider</button>
+    <button type="button" class="btn secondaire" onclick="dPass.close()">Annuler</button></div>
+  </form>
+</dialog>
+
+<dialog id="dMsg">
+  <form id="fMsg">
+    <h2>Message</h2>
+    <label>Type<select id="mType"><option value="">Information</option><option value="attention">Attention</option><option value="alerte">Alerte urgente</option></select></label>
+    <label>Titre<input id="mTitre" required></label>
+    <label>Texte<textarea id="mTexte" rows="3"></textarea></label>
+    <div class="actions"><button class="btn">Valider</button>
+    <button type="button" class="btn secondaire" onclick="dMsg.close()">Annuler</button></div>
+  </form>
 </dialog>
 
 <div class="cadre" id="cadre" hidden>
@@ -145,12 +171,15 @@ function afficher() {
   $("bAdmin").hidden = admin;
   $("bMode").textContent = edition ? "Voir le résultat" : "Modifier librement";
 
+  afficherMessages();
+
   $("grille").replaceChildren(...data.sites.map((s, i) => {
     const bloque = estBloque(s);
     const c = creer("article", bloque ? "carte urgent" : "carte");
     if (bloque) { const b = creer("span", "badge"); b.textContent = "Indisponible"; c.append(b); }
     if (s.img) { const im = creer("img"); im.src = s.img; im.alt = ""; c.append(im); }
     if (s.cat || edition) c.append(texte(creer("span", "badge"), s.cat, v => s.cat = v));
+    if (s.secret) { const b = creer("span", "badge"); b.textContent = "Accès protégé"; c.append(b); }
     c.append(texte(creer("h2"), s.nom, v => s.nom = v));
     c.append(texte(creer("p"), s.desc, v => s.desc = v));
     if (bloque) c.append(texte(creer("p"), s.msg || "Plateforme temporairement indisponible.", v => s.msg = v));
@@ -161,13 +190,14 @@ function afficher() {
     const a = creer(edition || bloque ? "span" : "a", "btn");
     a.onclick = e => {
       if (estBloque(s)) { e.preventDefault(); return afficher(); }
-      if (edition || !a.href || !s.mode || s.mode === "dehors") return;
+      if (edition) return;
+      if (s.secret) { e.preventDefault(); return demanderPass(s); }
+      if (!a.href || !s.mode || s.mode === "dehors") return;
       e.preventDefault();
       if (s.mode === "dedans") return ouvrirDedans(s.url);
-      $("bDedans").onclick = () => { $("dChoix").close(); ouvrirDedans(s.url); };
-      $("bDehors").onclick = () => { $("dChoix").close(); window.open(s.url, "_blank", "noopener"); };
-      $("dChoix").showModal();
+      lancer(s.url, "choix");
     };
+    if (!edition && !bloque && s.secret) { a.tabIndex = 0; a.onkeydown = e => { if (e.key === "Enter") a.click(); }; }
     if (!edition && !bloque && /^https?:\/\//i.test(s.url)) { a.href = s.url; a.target = "_blank"; a.rel = "noopener"; }
     a.append(lib); if (edition || !bloque) c.append(a);
     if (edition) {
@@ -182,6 +212,77 @@ function afficher() {
       c.append(d);
     }
     return c;
+  }));
+}
+
+/* Chiffrement : l'adresse protégée n'est jamais enregistrée en clair */
+const b64 = o => btoa(String.fromCharCode(...new Uint8Array(o)));
+const octets = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function cle(pass, sel) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt: sel, iterations: 250000, hash: "SHA-256" },
+    base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function chiffrer(url, pass) {
+  const sel = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const txt = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await cle(pass, sel), new TextEncoder().encode(url));
+  return { sel: b64(sel), iv: b64(iv), txt: b64(txt) };
+}
+async function dechiffrer(x, pass) {
+  const clair = await crypto.subtle.decrypt({ name: "AES-GCM", iv: octets(x.iv) }, await cle(pass, octets(x.sel)), octets(x.txt));
+  return new TextDecoder().decode(clair);
+}
+
+function lancer(url, mode = "dehors") {
+  $("bDedans").hidden = mode === "dehors";
+  $("bDehors").hidden = mode === "dedans";
+  $("bDedans").onclick = () => { $("dChoix").close(); ouvrirDedans(url); };
+  $("bDehors").onclick = () => { $("dChoix").close(); window.open(url, "_blank", "noopener"); };
+  $("dChoix").showModal();
+}
+
+function demanderPass(s) {
+  $("fPass").reset(); $("errPass").textContent = "";
+  $("fPass").onsubmit = async e => {
+    e.preventDefault();
+    let url;
+    try { url = await dechiffrer(s.secret, $("saisie").value); }
+    catch (err) { return $("errPass").textContent = "Mot de passe incorrect."; }
+    $("dPass").close();
+    if (!estBloque(s)) lancer(url, s.mode);
+  };
+  $("dPass").showModal();
+}
+
+let messageCourant = null;
+function ouvrirMessage(i) {
+  messageCourant = i;
+  const m = (data.messages || [])[i] || {};
+  $("mType").value = m.type || ""; $("mTitre").value = m.titre || ""; $("mTexte").value = m.texte || "";
+  $("dMsg").showModal();
+}
+$("bMsg").onclick = () => ouvrirMessage(null);
+$("fMsg").onsubmit = e => {
+  e.preventDefault();
+  const m = { type: $("mType").value, titre: $("mTitre").value.trim(), texte: $("mTexte").value.trim() };
+  data.messages = data.messages || [];
+  if (messageCourant === null) data.messages.push(m); else data.messages[messageCourant] = m;
+  $("dMsg").close(); changer(); afficher();
+};
+
+function afficherMessages() {
+  $("messages").replaceChildren(...(data.messages || []).map((m, i) => {
+    const boite = creer("div", "info " + m.type), corps = creer("div", "corps");
+    boite.setAttribute("role", m.type === "alerte" ? "alert" : "note");
+    corps.append(texte(creer("h2"), m.titre, v => m.titre = v), texte(creer("p"), m.texte, v => m.texte = v));
+    if (edition) {
+      const d = creer("div", "actions");
+      d.append(bouton("Modifier", () => ouvrirMessage(i)),
+        bouton("Supprimer", () => { if (confirm("Supprimer ce message ?")) { data.messages.splice(i, 1); changer(); afficher(); } }));
+      corps.append(d);
+    }
+    boite.append(corps);
+    return boite;
   }));
 }
 
@@ -214,14 +315,20 @@ async function reduire(fichier) {
 
 $("fSite").onsubmit = async e => {
   e.preventDefault();
-  if (!/^https?:\/\//i.test($("url").value)) return $("errSite").textContent = "L’adresse doit commencer par https://";
   const debut = $("debut").value, fin = $("fin").value;
   if (debut && !fin) return $("errSite").textContent = "Indiquez la date de fin du blocage.";
   if (debut && fin <= debut) return $("errSite").textContent = "La fin doit être après le début.";
   const s = { ...data.sites[courant] };
+  const url = $("url").value.trim(), pass = $("pass").value;
+  const garder = s.secret && !url && !pass && !$("sansPass").checked;
+  if (!garder && !/^https?:\/\//i.test(url)) return $("errSite").textContent = "Saisissez une adresse commençant par https://";
+  if (!garder && s.secret && !pass && !$("sansPass").checked) return $("errSite").textContent = "Saisissez aussi le mot de passe.";
   for (const k of ["nom", "url", "desc", "cat", "debut", "fin", "msg"]) s[k] = $(k).value.trim();
   s.bloque = $("bloque").checked;
   s.mode = $("mode").value;
+  if ($("sansPass").checked) delete s.secret;
+  else if (pass) { s.secret = await chiffrer(url, pass); }
+  if (s.secret) delete s.url;
   try {
     if ($("sansImg").checked) s.img = "";
     if ($("img").files[0]) s.img = await reduire($("img").files[0]);
