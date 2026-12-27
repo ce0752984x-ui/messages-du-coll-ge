@@ -153,16 +153,6 @@
     <button class="admin-tab" data-tab="messages" role="tab">
       Messages <span class="admin-tab__count" id="tab-count-messages">0</span>
     </button>
-    <button class="admin-tab" data-tab="stats" role="tab">📊 Statistiques</button>
-    <button class="admin-tab" data-tab="trash" role="tab">
-      🗑️ Corbeille <span class="admin-tab__count" id="tab-count-trash">0</span>
-    </button>
-    <button class="admin-tab" data-tab="logs" role="tab">
-      📜 Journal <span class="admin-tab__count" id="tab-count-logs">0</span>
-    </button>
-    <button class="admin-tab" data-tab="notifications" role="tab">🔔 Notifications</button>
-    <button class="admin-tab" data-tab="templates" role="tab">📁 Modèles</button>
-    <button class="admin-tab" data-tab="users" role="tab">👥 Utilisateurs</button>
     <button class="admin-tab" data-tab="settings" role="tab">Paramètres</button>
   </nav>
 
@@ -387,226 +377,6 @@
       </div>
     </section>
 
-    <!-- ====== STATISTIQUES ====== -->
-    <section class="admin-panel" id="panel-stats" hidden>
-      <h2 class="settings-section__title">Vue d'ensemble</h2>
-      <div id="stats-top" class="stats-grid"></div>
-
-      <div class="stats-charts">
-        <div class="stats-chart-card">
-          <h3>Répartition par statut</h3>
-          <div id="chart-statut"></div>
-        </div>
-        <div class="stats-chart-card">
-          <h3>Répartition par catégorie</h3>
-          <div id="chart-categorie"></div>
-        </div>
-      </div>
-
-      <div class="stats-chart-card" style="margin-top: 1rem;">
-        <h3>Activité des 12 derniers mois</h3>
-        <div id="chart-temps" class="chart-columns"></div>
-      </div>
-
-      <div class="stats-charts" style="margin-top: 1rem;">
-        <div class="stats-chart-card">
-          <h3>Top créateurs</h3>
-          <div id="chart-auteurs"></div>
-        </div>
-        <div class="stats-chart-card">
-          <h3>Top mots-clés</h3>
-          <div id="chart-tags"></div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== CORBEILLE ====== -->
-    <section class="admin-panel" id="panel-trash" hidden>
-      <div class="toolbar">
-        <div class="search-wrap" style="flex: 1; min-width: 200px;">
-          <span class="search-wrap__icon" aria-hidden="true">⌕</span>
-          <input type="search" id="trash-search" class="search-input"
-                 placeholder="Rechercher dans la corbeille…" />
-        </div>
-        <div class="toolbar__spacer"></div>
-        <button type="button" class="btn btn--danger" id="btn-empty-trash">
-          Vider la corbeille
-        </button>
-      </div>
-      <p class="field__help" style="margin: 0.5rem 0 1rem;">
-        Les messages de la corbeille sont conservés indéfiniment. Pensez à la vider régulièrement.
-      </p>
-      <div class="admin-list" id="trash-list"></div>
-      <div class="empty-state" id="trash-empty" hidden>La corbeille est vide.</div>
-    </section>
-
-    <!-- ====== JOURNAL ====== -->
-    <section class="admin-panel" id="panel-logs" hidden>
-      <div class="toolbar">
-        <select id="log-filter-type" class="filter-select">
-          <option value="all">Toutes les actions</option>
-          <option value="connexion">Connexions</option>
-          <option value="creation">Créations</option>
-          <option value="modification">Modifications</option>
-          <option value="supprimer">Suppressions</option>
-          <option value="restauration">Restaurations</option>
-          <option value="parametres">Paramètres</option>
-          <option value="export">Exports / Imports</option>
-        </select>
-        <div class="toolbar__spacer"></div>
-        <button type="button" class="btn btn--secondaire" id="btn-export-logs">Exporter</button>
-        <button type="button" class="btn btn--danger" id="btn-clear-logs">Purger</button>
-      </div>
-      <div class="admin-list" id="logs-list" style="margin-top: 1rem;"></div>
-      <div class="empty-state" id="logs-empty" hidden>Aucune action enregistrée.</div>
-    </section>
-
-    <!-- ====== NOTIFICATIONS ====== -->
-    <section class="admin-panel" id="panel-notifications" hidden>
-      <div class="settings-section">
-        <h2 class="settings-section__title">Nouvelle notification</h2>
-        <div class="settings-section__body">
-          <div class="field">
-            <label class="field__label" for="notif-titre">Titre</label>
-            <input class="field__input" type="text" id="notif-titre" maxlength="80"
-                   placeholder="Ex. : Fermeture exceptionnelle" />
-          </div>
-          <div class="field">
-            <label class="field__label" for="notif-message">Message</label>
-            <textarea class="field__input" id="notif-message" rows="3" maxlength="300"
-                      placeholder="Texte de la notification…"></textarea>
-          </div>
-          <div class="field-row">
-            <div class="field">
-              <label class="field__label" for="notif-cible">Destinataires</label>
-              <select class="field__select" id="notif-cible">
-                <option value="tous">Tous</option>
-                <option value="eleves">Élèves</option>
-                <option value="parents">Parents</option>
-                <option value="personnels">Personnels</option>
-              </select>
-            </div>
-            <div class="field">
-              <label class="field__label" for="notif-priorite">Priorité</label>
-              <select class="field__select" id="notif-priorite">
-                <option value="info">Information</option>
-                <option value="warning">Avertissement</option>
-                <option value="urgent">Urgent</option>
-              </select>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="button" class="btn btn--primaire" id="btn-create-notif">
-              Envoyer la notification
-            </button>
-          </div>
-          <p class="field__help" style="margin-top: 0.5rem;">
-            💡 Avec Firebase, ces notifications pourront être envoyées en push.
-          </p>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="settings-section__title">Historique</h2>
-        <div class="settings-section__body">
-          <div class="admin-list" id="notifs-list"></div>
-          <div class="empty-state" id="notifs-empty" hidden>Aucune notification envoyée.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== MODÈLES PERSONNALISÉS ====== -->
-    <section class="admin-panel" id="panel-templates" hidden>
-      <div class="settings-section">
-        <h2 class="settings-section__title">Sauvegarder un modèle</h2>
-        <div class="settings-section__body">
-          <div class="field">
-            <label class="field__label" for="tpl-nom">Nom du modèle</label>
-            <input class="field__input" type="text" id="tpl-nom" maxlength="60"
-                   placeholder="Ex. : Conseil de classe 6e" />
-          </div>
-          <div class="field">
-            <label class="field__label" for="tpl-titre">Titre du message</label>
-            <input class="field__input" type="text" id="tpl-titre" maxlength="120"
-                   placeholder="Titre pré-rempli" />
-          </div>
-          <div class="field">
-            <label class="field__label" for="tpl-contenu">Contenu (HTML)</label>
-            <textarea class="field__input" id="tpl-contenu" rows="5"
-                      placeholder="<p>Votre contenu…</p>"></textarea>
-          </div>
-          <div class="field">
-            <label class="field__label" for="tpl-cat">Catégorie</label>
-            <select class="field__select" id="tpl-cat">
-              <option value="info">Information</option>
-              <option value="important">Important</option>
-              <option value="urgent">Urgent</option>
-              <option value="evenement">Événement</option>
-              <option value="reunion">Réunion</option>
-            </select>
-          </div>
-          <div class="form-actions">
-            <button type="button" class="btn btn--primaire" id="btn-save-template">
-              Enregistrer le modèle
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="settings-section__title">Mes modèles</h2>
-        <div class="settings-section__body">
-          <div class="admin-list" id="templates-list"></div>
-          <div class="empty-state" id="templates-empty" hidden>Aucun modèle personnalisé.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ====== UTILISATEURS (placeholder Firebase) ====== -->
-    <section class="admin-panel" id="panel-users" hidden>
-      <div class="settings-section">
-        <h2 class="settings-section__title">Gestion des utilisateurs</h2>
-        <div class="settings-section__body">
-          <div class="firebase-notice">
-            <div class="firebase-notice__icon">🔥</div>
-            <div>
-              <strong>Bientôt disponible avec Firebase Auth</strong>
-              <p>La gestion multi-utilisateurs (rôles, invitations, réinitialisation)
-                 sera activée dès l'intégration de Firebase. Voici un aperçu de l'interface prévue :</p>
-            </div>
-          </div>
-          <div class="admin-list" style="margin-top: 1rem;">
-            <div class="admin-item" style="opacity: 0.7;">
-              <div class="admin-item__body">
-                <div class="admin-item__header">
-                  <span class="badge badge--info">Admin</span>
-                  <span class="admin-item__title">Administrateur principal</span>
-                </div>
-                <div class="admin-item__meta">
-                  <span>👤 admin</span>
-                  <span>📧 admin@college.fr</span>
-                </div>
-              </div>
-              <div class="admin-item__actions">
-                <button class="btn btn--ghost btn--petit" disabled>Modifier</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div class="settings-section">
-        <h2 class="settings-section__title">À propos des rôles</h2>
-        <div class="settings-section__body">
-          <ul style="line-height: 1.9; margin: 0; padding-left: 1.2rem;">
-            <li><strong>Admin</strong> — Accès total (créer, modifier, supprimer, paramètres)</li>
-            <li><strong>Éditeur</strong> — Créer et modifier des messages, sans paramètres</li>
-            <li><strong>Lecteur</strong> — Consultation uniquement</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
     <!-- ====== PARAMÈTRES ====== -->
     <section class="admin-panel" id="panel-settings" hidden>
 
@@ -705,15 +475,11 @@
    ============================================================ */
 const DEFAULT_ADMIN = { identifiant: 'admin', motDePasse: 'college2025' };
 
-const CLE_MESSAGES      = 'messages_college_direction';
-const CLE_SETTINGS      = 'settings_college_direction';
-const CLE_SESSION       = 'session_admin_college';
-const CLE_BROUILLON     = 'brouillon_message_college';
-const CLE_LU            = 'messages_lus_college';
-const CLE_CORBEILLE     = 'corbeille_college';
-const CLE_JOURNAL       = 'journal_admin_college';
-const CLE_NOTIFICATIONS = 'notifications_college';
-const CLE_MODELES_PERSO = 'modeles_perso_college';
+const CLE_MESSAGES  = 'messages_college_direction';
+const CLE_SETTINGS  = 'settings_college_direction';
+const CLE_SESSION   = 'session_admin_college';
+const CLE_BROUILLON = 'brouillon_message_college';
+const CLE_LU        = 'messages_lus_college';
 
 const MAX_TITRE = 100;
 const MAX_CONTENU = 3000;
@@ -835,50 +601,6 @@ function marquerLu(id) {
   if (!lus.includes(id)) { lus.push(id); localStorage.setItem(CLE_LU, JSON.stringify(lus)); }
 }
 
-/* Corbeille */
-function chargerCorbeille() {
-  try { return JSON.parse(localStorage.getItem(CLE_CORBEILLE) || '[]'); }
-  catch { return []; }
-}
-function sauvegarderCorbeille(c) {
-  localStorage.setItem(CLE_CORBEILLE, JSON.stringify(c));
-}
-
-/* Journal */
-function chargerJournal() {
-  try { return JSON.parse(localStorage.getItem(CLE_JOURNAL) || '[]'); }
-  catch { return []; }
-}
-function sauvegarderJournal(j) {
-  if (j.length > 500) j = j.slice(-500);
-  localStorage.setItem(CLE_JOURNAL, JSON.stringify(j));
-}
-function journaliser(type, message) {
-  const j = chargerJournal();
-  j.push({ id: genId(), ts: new Date().toISOString(), type, message });
-  sauvegarderJournal(j);
-  const cnt = document.getElementById('tab-count-logs');
-  if (cnt) cnt.textContent = j.length;
-}
-
-/* Notifications */
-function chargerNotifications() {
-  try { return JSON.parse(localStorage.getItem(CLE_NOTIFICATIONS) || '[]'); }
-  catch { return []; }
-}
-function sauvegarderNotifications(n) {
-  localStorage.setItem(CLE_NOTIFICATIONS, JSON.stringify(n));
-}
-
-/* Modèles personnalisés */
-function chargerModelesPerso() {
-  try { return JSON.parse(localStorage.getItem(CLE_MODELES_PERSO) || '[]'); }
-  catch { return []; }
-}
-function sauvegarderModelesPerso(m) {
-  localStorage.setItem(CLE_MODELES_PERSO, JSON.stringify(m));
-}
-
 /* ============================================================
    HACHAGE (sync, FNV-1a — adéquat pour localStorage temporaire)
    ============================================================ */
@@ -939,6 +661,7 @@ function genId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 
+/* Statut effectif d'un message (selon dates) */
 function statutEffectif(msg) {
   if (msg.statut === 'archive') return 'archive';
   if (msg.statut === 'brouillon') return 'brouillon';
@@ -1172,6 +895,7 @@ function rendrePublic() {
   const publies = messagesPublics();
   const filtres = filtrerEtTrierPublic(publies);
 
+  // Épinglés (uniquement si pas de recherche active)
   const epingles = etat.publicFilter.search ? [] : filtres.filter(m => m.epingle);
   const nonEpingles = filtrerEtTrierPublic(publies).filter(m => !m.epingle || etat.publicFilter.search);
 
@@ -1354,6 +1078,7 @@ function rendreListeAdmin() {
   const list = document.getElementById('admin-list');
   const empty = document.getElementById('admin-empty');
 
+  // Purge sélection si IDs n'existent plus
   const ids = new Set(messages.map(m => m.id));
   [...etat.selectedIds].forEach(id => { if (!ids.has(id)) etat.selectedIds.delete(id); });
 
@@ -1387,19 +1112,12 @@ function majBarreSelection() {
    ADMIN — actions messages
    ============================================================ */
 function supprimerMessage(id) {
-  if (!confirm('Déplacer ce message dans la corbeille ?')) return;
-  const messages = chargerMessages();
-  const msg = messages.find(m => m.id === id);
-  if (!msg) return;
-  const corbeille = chargerCorbeille();
-  corbeille.push({ ...msg, supprimeLe: new Date().toISOString() });
-  sauvegarderCorbeille(corbeille);
-  sauvegarderMessages(messages.filter(m => m.id !== id));
+  if (!confirm('Supprimer définitivement ce message ?')) return;
+  sauvegarderMessages(chargerMessages().filter(m => m.id !== id));
   etat.selectedIds.delete(id);
   rendreListeAdmin();
   rendreDashboard();
-  journaliser('supprimer', `Message supprimé : ${msg.titre}`);
-  toast('Message déplacé dans la corbeille.', 'success');
+  toast('Message supprimé.', 'success');
 }
 
 function dupliquerMessage(id) {
@@ -1420,7 +1138,6 @@ function dupliquerMessage(id) {
   sauvegarderMessages(messages);
   rendreListeAdmin();
   rendreDashboard();
-  journaliser('creation', `Message dupliqué : ${src.titre}`);
   toast('Message dupliqué en brouillon.', 'success');
 }
 
@@ -1433,7 +1150,6 @@ function basculerEpingle(id) {
   sauvegarderMessages(messages);
   rendreListeAdmin();
   rendreDashboard();
-  journaliser('modification', `Message ${m.epingle ? 'épinglé' : 'désépinglé'} : ${m.titre}`);
   toast(m.epingle ? 'Message épinglé.' : 'Message désépinglé.', 'success');
 }
 
@@ -1443,21 +1159,12 @@ function basculerEpingle(id) {
 function appliquerActionGroupee(action) {
   if (etat.selectedIds.size === 0) return;
   if (action === 'supprimer') {
-    if (!confirm(`Déplacer ${etat.selectedIds.size} message(s) dans la corbeille ?`)) return;
-    const messages = chargerMessages();
-    const corbeille = chargerCorbeille();
-    messages.forEach(m => {
-      if (etat.selectedIds.has(m.id)) {
-        corbeille.push({ ...m, supprimeLe: new Date().toISOString() });
-        journaliser('supprimer', `Message supprimé : ${m.titre}`);
-      }
-    });
-    sauvegarderCorbeille(corbeille);
-    sauvegarderMessages(messages.filter(m => !etat.selectedIds.has(m.id)));
+    if (!confirm(`Supprimer définitivement ${etat.selectedIds.size} message(s) ?`)) return;
+    sauvegarderMessages(chargerMessages().filter(m => !etat.selectedIds.has(m.id)));
     etat.selectedIds.clear();
     rendreListeAdmin();
     rendreDashboard();
-    toast('Messages déplacés dans la corbeille.', 'success');
+    toast('Messages supprimés.', 'success');
     return;
   }
   const messages = chargerMessages();
@@ -1468,7 +1175,6 @@ function appliquerActionGroupee(action) {
     else if (action === 'archive') { m.statut = 'archive'; }
     else if (action === 'brouillon') { m.statut = 'brouillon'; }
     m.dateModif = new Date().toISOString();
-    journaliser(action, `Message "${m.titre}" → ${action}`);
     n++;
   });
   sauvegarderMessages(messages);
@@ -1549,15 +1255,10 @@ function afficherSousVue() {
   document.getElementById('panel-editor').hidden = !isEditor;
   document.getElementById('panel-dashboard').hidden = true;
   document.getElementById('panel-settings').hidden = true;
-  document.getElementById('panel-stats').hidden = true;
-  document.getElementById('panel-trash').hidden = true;
-  document.getElementById('panel-logs').hidden = true;
-  document.getElementById('panel-notifications').hidden = true;
-  document.getElementById('panel-templates').hidden = true;
-  document.getElementById('panel-users').hidden = true;
   if (!isEditor) {
     document.getElementById('panel-messages').hidden = false;
   }
+  // Sortir du mode aperçu si on revient sur liste
   document.getElementById('editor-edit-mode').hidden = false;
   document.getElementById('editor-preview-mode').hidden = true;
 }
@@ -1655,6 +1356,7 @@ function sauvegarderDepuisEditeur() {
   const epingle = document.getElementById('ed-epingle').checked;
 
   if (statut === 'planifie' && !datePublication) {
+    afficherErreur('titre', '');
     toast('Indiquez une date de publication pour un message planifié.', 'error');
     document.getElementById('ed-datepub').focus();
     return;
@@ -1673,7 +1375,6 @@ function sauvegarderDepuisEditeur() {
         dateModif: now
       };
     }
-    journaliser('modification', `Message modifié : ${titre}`);
     toast('Message modifié.', 'success');
   } else {
     messages.push({
@@ -1681,7 +1382,6 @@ function sauvegarderDepuisEditeur() {
       public: public_, statut, datePublication, dateExpiration, epingle,
       date: now, dateModif: null
     });
-    journaliser('creation', `Message créé : ${titre}`);
     toast('Message créé.', 'success');
   }
 
@@ -1796,7 +1496,7 @@ function planifierBrouillon() {
   timerBrouillon = setTimeout(sauvegarderBrouillon, 500);
 }
 function sauvegarderBrouillon() {
-  if (document.getElementById('ed-id').value) return;
+  if (document.getElementById('ed-id').value) return; // pas en création
   const b = {
     titre: document.getElementById('ed-titre').value,
     contenu: document.getElementById('ed-contenu').innerHTML,
@@ -1839,20 +1539,12 @@ function ouvrirChoixModele() {
   const footer = document.getElementById('modal-footer');
   document.getElementById('modal-title').textContent = 'Insérer un modèle';
 
-  const tousModeles = [
-    ...MODELES.map(m => ({ ...m, perso: false })),
-    ...chargerModelesPerso().map(m => ({ ...m, perso: true }))
-  ];
-
   body.innerHTML = `
     <div style="display: flex; flex-direction: column; gap: 0.6rem;">
-      ${tousModeles.map(m => `
+      ${MODELES.map(m => `
         <button type="button" class="btn btn--secondaire" data-modele="${m.id}"
-                data-perso="${m.perso ? '1' : '0'}"
                 style="justify-content: flex-start; text-align: left; padding: 0.85rem 1rem; height: auto; flex-direction: column; align-items: flex-start;">
-          <strong style="color: var(--bleu-france);">
-            ${m.perso ? '📁 ' : ''}${echapperHTML(m.nom)}
-          </strong>
+          <strong style="color: var(--bleu-france);">${echapperHTML(m.nom)}</strong>
           <span style="font-size: 0.8rem; color: var(--texte-secondaire); font-weight: 400; margin-top: 0.2rem;">
             ${echapperHTML(m.titre)}
           </span>
@@ -1868,10 +1560,7 @@ function ouvrirChoixModele() {
   document.getElementById('modal-cancel-btn').addEventListener('click', fermerModal);
   body.querySelectorAll('[data-modele]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const isPerso = btn.dataset.perso === '1';
-      const m = isPerso
-        ? chargerModelesPerso().find(x => x.id === btn.dataset.modele)
-        : MODELES.find(x => x.id === btn.dataset.modele);
+      const m = MODELES.find(x => x.id === btn.dataset.modele);
       if (!m) return;
       const zone = document.getElementById('ed-contenu');
       const contenuActuel = zone.innerText.trim();
@@ -1910,7 +1599,6 @@ function sauvegarderSettingsCollege() {
   sauvegarderSettings(s);
   majIdentites();
   rendrePublic();
-  journaliser('parametres', 'Informations du collège modifiées');
   toast('Paramètres enregistrés.', 'success');
 }
 
@@ -1943,7 +1631,6 @@ function changerMotDePasse() {
   document.getElementById('set-old-mdp').value = '';
   document.getElementById('set-new-mdp').value = '';
   document.getElementById('set-new-mdp2').value = '';
-  journaliser('parametres', 'Mot de passe administrateur modifié');
   toast('Mot de passe modifié.', 'success');
 }
 
@@ -1966,7 +1653,6 @@ function exporterDonnees() {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
-  journaliser('export', `Export JSON (${data.messages.length} messages)`);
   toast('Export téléchargé.', 'success');
 }
 
@@ -1988,7 +1674,6 @@ function importerDonnees(file) {
       rendreDashboard();
       rendreListeAdmin();
       rendrePublic();
-      journaliser('export', `Import JSON (${data.messages.length} messages)`);
       toast(`${data.messages.length} message(s) importé(s).`, 'success');
     } catch (err) {
       toast('Fichier invalide : ' + err.message, 'error');
@@ -2006,7 +1691,6 @@ function toutEffacer() {
   rendreDashboard();
   rendreListeAdmin();
   rendrePublic();
-  journaliser('supprimer', 'Tous les messages ont été effacés');
   toast('Tous les messages ont été effacés.', 'success');
 }
 
@@ -2076,11 +1760,8 @@ function afficherOngletAdmin(tab) {
   document.querySelectorAll('.admin-tab').forEach(b =>
     b.classList.toggle('is-active', b.dataset.tab === tab));
 
-  const ALL_TABS = ['dashboard', 'messages', 'settings',
-                    'trash', 'logs', 'notifications', 'templates', 'stats', 'users'];
-  ALL_TABS.forEach(t => {
-    const el = document.getElementById('panel-' + t);
-    if (el) el.hidden = t !== tab;
+  ['dashboard', 'messages', 'settings'].forEach(t => {
+    document.getElementById('panel-' + t).hidden = t !== tab;
   });
   document.getElementById('panel-editor').hidden = true;
 
@@ -2091,605 +1772,6 @@ function afficherOngletAdmin(tab) {
     document.getElementById('panel-editor').hidden = true;
     rendreListeAdmin();
   } else if (tab === 'settings') rendreSettings();
-  else if (tab === 'trash') rendreCorbeille();
-  else if (tab === 'logs') rendreJournal();
-  else if (tab === 'notifications') rendreNotifications();
-  else if (tab === 'templates') rendreModeles();
-  else if (tab === 'stats') rendreStatistiques();
-  else if (tab === 'users') rendreUtilisateurs();
-}
-
-/* ============================================================
-   CORBEILLE — rendu et actions
-   ============================================================ */
-function rendreCorbeille() {
-  const c = chargerCorbeille();
-  const q = (document.getElementById('trash-search').value || '').toLowerCase().trim();
-  let items = c.slice().sort((a, b) => new Date(b.supprimeLe) - new Date(a.supprimeLe));
-  if (q) {
-    items = items.filter(m =>
-      (m.titre || '').toLowerCase().includes(q) ||
-      (m.auteur || '').toLowerCase().includes(q)
-    );
-  }
-
-  document.getElementById('tab-count-trash').textContent = c.length;
-  const list = document.getElementById('trash-list');
-  const empty = document.getElementById('trash-empty');
-  list.innerHTML = '';
-
-  if (items.length === 0) {
-    empty.hidden = false;
-    empty.textContent = c.length === 0
-      ? 'La corbeille est vide.'
-      : 'Aucun message ne correspond à la recherche.';
-    return;
-  }
-  empty.hidden = true;
-
-  items.forEach(m => {
-    const cat = CATEGORIES[m.categorie] || CATEGORIES.info;
-    const div = document.createElement('div');
-    div.className = 'admin-item admin-item--trash';
-    div.innerHTML = `
-      <div class="admin-item__body">
-        <div class="admin-item__header">
-          <span class="badge ${cat.classe}">${cat.label}</span>
-          <span class="admin-item__title">${echapperHTML(m.titre)}</span>
-        </div>
-        <div class="admin-item__meta">
-          <span>✎ ${echapperHTML(m.auteur || '—')}</span>
-          <span>🗑️ supprimé le ${formaterDate(m.supprimeLe, true)}</span>
-        </div>
-      </div>
-      <div class="admin-item__actions">
-        <button class="btn btn--secondaire btn--petit" data-trash="restore" data-id="${m.id}">↺ Restaurer</button>
-        <button class="btn btn--danger btn--petit" data-trash="purge" data-id="${m.id}">Supprimer</button>
-      </div>
-    `;
-    div.querySelectorAll('[data-trash]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (btn.dataset.trash === 'restore') restaurerMessage(btn.dataset.id);
-        else purgerMessage(btn.dataset.id);
-      });
-    });
-    list.appendChild(div);
-  });
-}
-
-function restaurerMessage(id) {
-  const c = chargerCorbeille();
-  const idx = c.findIndex(m => m.id === id);
-  if (idx === -1) return;
-  const msg = c[idx];
-  delete msg.supprimeLe;
-  const messages = chargerMessages();
-  messages.push(msg);
-  sauvegarderMessages(messages);
-  c.splice(idx, 1);
-  sauvegarderCorbeille(c);
-  rendreCorbeille();
-  rendreDashboard();
-  rendrePublic();
-  journaliser('restauration', `Message restauré : ${msg.titre}`);
-  toast('Message restauré.', 'success');
-}
-
-function purgerMessage(id) {
-  if (!confirm('Supprimer DÉFINITIVEMENT ce message ?')) return;
-  const c = chargerCorbeille();
-  const msg = c.find(m => m.id === id);
-  sauvegarderCorbeille(c.filter(m => m.id !== id));
-  rendreCorbeille();
-  journaliser('supprimer', `Message purgé définitivement : ${msg?.titre || id}`);
-  toast('Message supprimé définitivement.', 'success');
-}
-
-function viderCorbeille() {
-  const c = chargerCorbeille();
-  if (c.length === 0) { toast('La corbeille est déjà vide.', 'info'); return; }
-  if (!confirm(`Supprimer définitivement les ${c.length} message(s) ?`)) return;
-  sauvegarderCorbeille([]);
-  rendreCorbeille();
-  journaliser('supprimer', `Corbeille vidée (${c.length} messages)`);
-  toast('Corbeille vidée.', 'success');
-}
-
-/* ============================================================
-   JOURNAL — rendu et actions
-   ============================================================ */
-function rendreJournal() {
-  const j = chargerJournal().slice().reverse();
-  const filt = document.getElementById('log-filter-type').value;
-  const items = filt === 'all' ? j : j.filter(x => x.type === filt);
-
-  document.getElementById('tab-count-logs').textContent = chargerJournal().length;
-  const list = document.getElementById('logs-list');
-  const empty = document.getElementById('logs-empty');
-  list.innerHTML = '';
-
-  if (items.length === 0) {
-    empty.hidden = false;
-    empty.textContent = j.length === 0
-      ? 'Aucune action enregistrée pour le moment.'
-      : 'Aucune entrée pour ce filtre.';
-    return;
-  }
-  empty.hidden = true;
-
-  const ICONS = {
-    connexion: '🔑', creation: '➕', modification: '✏️',
-    supprimer: '🗑️', restauration: '↺', parametres: '⚙️', export: '📤'
-  };
-
-  items.forEach(entry => {
-    const div = document.createElement('div');
-    div.className = `log-item log-item--${entry.type}`;
-    div.innerHTML = `
-      <div class="log-item__icon">${ICONS[entry.type] || '•'}</div>
-      <div class="log-item__body">
-        <div class="log-item__header">
-          <span class="log-item__type">${entry.type}</span>
-        </div>
-        <div class="log-item__msg">${echapperHTML(entry.message)}</div>
-        <div class="log-item__time">${formaterDate(entry.ts, true)}</div>
-      </div>
-    `;
-    list.appendChild(div);
-  });
-}
-
-function exporterJournal() {
-  const j = chargerJournal();
-  if (j.length === 0) { toast('Journal vide.', 'info'); return; }
-  const blob = new Blob([JSON.stringify(j, null, 2)], { type: 'application/json' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = `journal-admin-${new Date().toISOString().slice(0, 10)}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  URL.revokeObjectURL(url);
-  toast('Journal téléchargé.', 'success');
-}
-
-function purgerJournal() {
-  if (!confirm('Effacer tout le journal ?')) return;
-  sauvegarderJournal([]);
-  rendreJournal();
-  toast('Journal purgé.', 'success');
-}
-
-/* ============================================================
-   NOTIFICATIONS
-   ============================================================ */
-function creerNotification() {
-  const titre = document.getElementById('notif-titre').value.trim();
-  const msg   = document.getElementById('notif-message').value.trim();
-  if (!titre || !msg) {
-    toast('Titre et message obligatoires.', 'error');
-    return;
-  }
-  const notifs = chargerNotifications();
-  notifs.push({
-    id: genId(),
-    titre, message: msg,
-    cible: document.getElementById('notif-cible').value,
-    priorite: document.getElementById('notif-priorite').value,
-    ts: new Date().toISOString()
-  });
-  sauvegarderNotifications(notifs);
-  document.getElementById('notif-titre').value = '';
-  document.getElementById('notif-message').value = '';
-  rendreNotifications();
-  journaliser('creation', `Notification envoyée : ${titre}`);
-  toast('Notification envoyée.', 'success');
-}
-
-function rendreNotifications() {
-  const notifs = chargerNotifications().slice().reverse();
-  const list = document.getElementById('notifs-list');
-  const empty = document.getElementById('notifs-empty');
-  list.innerHTML = '';
-
-  if (notifs.length === 0) {
-    empty.hidden = false;
-    return;
-  }
-  empty.hidden = true;
-
-  notifs.forEach(n => {
-    const div = document.createElement('div');
-    div.className = `notif-item notif-item--${n.priorite}`;
-    const cibleLabel = PUBLICS[n.cible] || n.cible;
-    const prioLabel = { info: 'Information', warning: 'Avertissement', urgent: 'Urgent' }[n.priorite] || n.priorite;
-    div.innerHTML = `
-      <div class="notif-item__body">
-        <div class="notif-item__title">${echapperHTML(n.titre)}</div>
-        <div class="notif-item__msg">${echapperHTML(n.message)}</div>
-        <div class="notif-item__meta">
-          📢 ${cibleLabel} · ⚡ ${prioLabel} · ${formaterDate(n.ts, true)}
-        </div>
-      </div>
-      <div class="notif-item__actions">
-        <button class="btn btn--ghost btn--petit" data-notif-del="${n.id}">Supprimer</button>
-      </div>
-    `;
-    div.querySelector('[data-notif-del]').addEventListener('click', () => {
-      if (!confirm('Supprimer cette notification ?')) return;
-      sauvegarderNotifications(chargerNotifications().filter(x => x.id !== n.id));
-      rendreNotifications();
-      toast('Notification supprimée.', 'success');
-    });
-    list.appendChild(div);
-  });
-}
-
-/* ============================================================
-   MODÈLES PERSONNALISÉS
-   ============================================================ */
-function sauvegarderModelePerso() {
-  const nom = document.getElementById('tpl-nom').value.trim();
-  const titre = document.getElementById('tpl-titre').value.trim();
-  const contenu = document.getElementById('tpl-contenu').value.trim();
-  if (!nom || !titre || !contenu) {
-    toast('Nom, titre et contenu obligatoires.', 'error');
-    return;
-  }
-  const modeles = chargerModelesPerso();
-  modeles.push({
-    id: genId(),
-    nom, titre,
-    contenu: nettoyerHTML(contenu),
-    categorie: document.getElementById('tpl-cat').value,
-    creeLe: new Date().toISOString()
-  });
-  sauvegarderModelesPerso(modeles);
-  document.getElementById('tpl-nom').value = '';
-  document.getElementById('tpl-titre').value = '';
-  document.getElementById('tpl-contenu').value = '';
-  rendreModeles();
-  journaliser('creation', `Modèle créé : ${nom}`);
-  toast('Modèle enregistré.', 'success');
-}
-
-function rendreModeles() {
-  const modeles = chargerModelesPerso().slice().reverse();
-  const list = document.getElementById('templates-list');
-  const empty = document.getElementById('templates-empty');
-  list.innerHTML = '';
-
-  if (modeles.length === 0) {
-    empty.hidden = false;
-    return;
-  }
-  empty.hidden = true;
-
-  modeles.forEach(m => {
-    const div = document.createElement('div');
-    div.className = 'template-card';
-    div.innerHTML = `
-      <div class="template-card__body">
-        <div class="template-card__name">${echapperHTML(m.nom)}</div>
-        <div class="template-card__title">${echapperHTML(m.titre)}</div>
-      </div>
-      <div class="template-card__actions">
-        <button class="btn btn--secondaire btn--petit" data-tpl-use="${m.id}">Utiliser</button>
-        <button class="btn btn--danger btn--petit" data-tpl-del="${m.id}">Supprimer</button>
-      </div>
-    `;
-    div.querySelector('[data-tpl-use]').addEventListener('click', () => {
-      afficherOngletAdmin('messages');
-      setTimeout(() => {
-        ouvrirEditeur();
-        setTimeout(() => {
-          document.getElementById('ed-titre').value = m.titre;
-          document.getElementById('ed-contenu').innerHTML = m.contenu;
-          document.getElementById('ed-categorie').value = m.categorie;
-          majEtatVideEditeur(); majCompteursEditeur();
-          toast('Modèle inséré dans l\'éditeur.', 'success');
-        }, 100);
-      }, 100);
-    });
-    div.querySelector('[data-tpl-del]').addEventListener('click', () => {
-      if (!confirm(`Supprimer le modèle "${m.nom}" ?`)) return;
-      sauvegarderModelesPerso(chargerModelesPerso().filter(x => x.id !== m.id));
-      rendreModeles();
-      toast('Modèle supprimé.', 'success');
-    });
-    list.appendChild(div);
-  });
-}
-
-/* ============================================================
-   STATISTIQUES
-   ============================================================ */
-function rendreStatistiques() {
-  const messages = chargerMessages();
-  const publies = messages.filter(m => statutEffectif(m) === 'publie');
-
-  const auteurCounts = {};
-  const tagCounts = {};
-  messages.forEach(m => {
-    if (m.auteur) auteurCounts[m.auteur] = (auteurCounts[m.auteur] || 0) + 1;
-    (m.tags || []).forEach(t => { tagCounts[t] = (tagCounts[t] || 0) + 1; });
-  });
-
-  document.getElementById('stats-top').innerHTML = `
-    <div class="stat-card stat-card--publie">
-      <div class="stat-card__label">Publiés</div>
-      <div class="stat-card__value">${publies.length}</div>
-      <div class="stat-card__sub">visibles</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card__label">Total</div>
-      <div class="stat-card__value">${messages.length}</div>
-      <div class="stat-card__sub">messages</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card__label">Auteurs</div>
-      <div class="stat-card__value">${Object.keys(auteurCounts).length}</div>
-      <div class="stat-card__sub">créateurs</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-card__label">Tags</div>
-      <div class="stat-card__value">${Object.keys(tagCounts).length}</div>
-      <div class="stat-card__sub">mots-clés</div>
-    </div>
-  `;
-
-  const statutCounts = {
-    publie: messages.filter(m => statutEffectif(m) === 'publie').length,
-    planifie: messages.filter(m => statutEffectif(m) === 'planifie').length,
-    brouillon: messages.filter(m => statutEffectif(m) === 'brouillon').length,
-    archive: messages.filter(m => statutEffectif(m) === 'archive').length
-  };
-  document.getElementById('chart-statut').innerHTML =
-    renderBarChart(statutCounts, {
-      publie: 'Publié', planifie: 'Planifié',
-      brouillon: 'Brouillon', archive: 'Archivé'
-    });
-
-  const catCounts = {};
-  Object.keys(CATEGORIES).forEach(k => catCounts[k] = 0);
-  messages.forEach(m => { if (catCounts[m.categorie] !== undefined) catCounts[m.categorie]++; });
-  document.getElementById('chart-categorie').innerHTML =
-    renderBarChart(catCounts, Object.fromEntries(
-      Object.entries(CATEGORIES).map(([k, v]) => [k, v.label])
-    ));
-
-  renderChartTemps(messages);
-
-  const topAuteurs = Object.entries(auteurCounts)
-    .sort((a, b) => b[1] - a[1]).slice(0, 6);
-  document.getElementById('chart-auteurs').innerHTML = topAuteurs.length === 0
-    ? '<div class="gsearch__empty">Aucun auteur</div>'
-    : renderBarChart(Object.fromEntries(topAuteurs), {}, 'info');
-
-  const topTags = Object.entries(tagCounts)
-    .sort((a, b) => b[1] - a[1]).slice(0, 8);
-  document.getElementById('chart-tags').innerHTML = topTags.length === 0
-    ? '<div class="gsearch__empty">Aucun mot-clé</div>'
-    : renderBarChart(Object.fromEntries(topTags), {}, 'evenement');
-}
-
-function renderBarChart(counts, labels = {}, colorClass = '') {
-  const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
-  if (entries.length === 0) return '<div class="gsearch__empty">Aucune donnée</div>';
-  const max = Math.max(...entries.map(e => e[1]), 1);
-  return entries.map(([key, val]) => {
-    const pct = max === 0 ? 0 : Math.round((val / max) * 100);
-    const cls = colorClass || key;
-    return `
-      <div class="stat-bar">
-        <div class="stat-bar__label">${echapperHTML(labels[key] || key)}</div>
-        <div class="stat-bar__track">
-          <div class="stat-bar__fill stat-bar__fill--${cls}" style="width:${pct}%"></div>
-        </div>
-        <div class="stat-bar__value">${val}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-function renderChartTemps(messages) {
-  const now = new Date();
-  const months = [];
-  const MOIS = ['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
-
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-    months.push({ key, label: MOIS[d.getMonth()], count: 0 });
-  }
-  messages.forEach(m => {
-    if (!m.date) return;
-    const d = new Date(m.date);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
-    const slot = months.find(x => x.key === key);
-    if (slot) slot.count++;
-  });
-
-  const max = Math.max(...months.map(m => m.count), 1);
-  document.getElementById('chart-temps').innerHTML = months.map(m => {
-    const pct = m.count === 0 ? 0 : Math.max(4, Math.round((m.count / max) * 100));
-    return `
-      <div class="chart-col">
-        <div class="chart-col__value">${m.count}</div>
-        <div class="chart-col__bar" style="height:${pct}%"></div>
-        <div class="chart-col__label">${m.label}</div>
-      </div>
-    `;
-  }).join('');
-}
-
-/* ============================================================
-   UTILISATEURS (placeholder Firebase)
-   ============================================================ */
-function rendreUtilisateurs() {
-  /* Placeholder — sera implémenté avec Firebase Auth */
-}
-
-/* ============================================================
-   RECHERCHE GLOBALE (Ctrl+K)
-   ============================================================ */
-function ouvrirRechercheGlobale() {
-  const overlay = document.getElementById('modal-overlay');
-  const body = document.getElementById('modal-body');
-  const footer = document.getElementById('modal-footer');
-  document.getElementById('modal-title').textContent = 'Recherche globale';
-
-  body.innerHTML = `
-    <div class="gsearch">
-      <input type="text" class="gsearch__input" id="gs-input"
-             placeholder="Rechercher messages, modèles, notifications…" autofocus />
-      <div class="gsearch__results" id="gs-results">
-        <div class="gsearch__empty">Tapez pour rechercher…</div>
-      </div>
-      <div class="gsearch__hint">
-        <span><span class="gsearch__kbd">↑↓</span> naviguer</span>
-        <span><span class="gsearch__kbd">Entrée</span> ouvrir</span>
-        <span><span class="gsearch__kbd">Échap</span> fermer</span>
-      </div>
-    </div>
-  `;
-  footer.innerHTML = `<button type="button" class="btn btn--secondaire" id="modal-cancel-btn">Fermer</button>`;
-
-  overlay.hidden = false;
-  document.body.style.overflow = 'hidden';
-
-  const input = document.getElementById('gs-input');
-  const results = document.getElementById('gs-results');
-  let currentResults = [];
-
-  const doSearch = () => {
-    const q = input.value.toLowerCase().trim();
-    if (!q) {
-      results.innerHTML = '<div class="gsearch__empty">Tapez pour rechercher…</div>';
-      currentResults = [];
-      return;
-    }
-    currentResults = rechercherGlobalement(q);
-    if (currentResults.length === 0) {
-      results.innerHTML = '<div class="gsearch__empty">Aucun résultat.</div>';
-      return;
-    }
-    results.innerHTML = currentResults.map((r, i) => `
-      <div class="gsearch__result" data-gs-idx="${i}">
-        <div class="gsearch__result-icon">${r.icon}</div>
-        <div class="gsearch__result-body">
-          <div class="gsearch__result-title">${echapperHTML(r.title)}</div>
-          <div class="gsearch__result-sub">${echapperHTML(r.sub)}</div>
-        </div>
-      </div>
-    `).join('');
-
-    results.querySelectorAll('[data-gs-idx]').forEach(el => {
-      el.addEventListener('click', () => {
-        const r = currentResults[+el.dataset.gsIdx];
-        fermerModal();
-        if (r.action) r.action();
-      });
-    });
-  };
-
-  input.addEventListener('input', doSearch);
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' && currentResults.length > 0) {
-      const r = currentResults[0];
-      fermerModal();
-      if (r.action) r.action();
-    }
-  });
-  document.getElementById('modal-cancel-btn').addEventListener('click', fermerModal);
-  setTimeout(() => input.focus(), 50);
-}
-
-function rechercherGlobalement(q) {
-  const results = [];
-
-  chargerMessages()
-    .filter(m =>
-      (m.titre || '').toLowerCase().includes(q) ||
-      (m.auteur || '').toLowerCase().includes(q) ||
-      extraireTexte(m.contenu).toLowerCase().includes(q) ||
-      (m.tags || []).some(t => t.toLowerCase().includes(q))
-    )
-    .slice(0, 8)
-    .forEach(m => {
-      results.push({
-        icon: '📝', title: m.titre, sub: `Message · ${m.auteur}`,
-        action: () => {
-          afficherOngletAdmin('messages');
-          setTimeout(() => ouvrirEditeur(m.id), 100);
-        }
-      });
-    });
-
-  chargerCorbeille()
-    .filter(m => (m.titre || '').toLowerCase().includes(q))
-    .slice(0, 3)
-    .forEach(m => {
-      results.push({
-        icon: '🗑️', title: m.titre, sub: 'Corbeille',
-        action: () => afficherOngletAdmin('trash')
-      });
-    });
-
-  chargerModelesPerso()
-    .filter(m =>
-      m.nom.toLowerCase().includes(q) || m.titre.toLowerCase().includes(q)
-    )
-    .slice(0, 4)
-    .forEach(m => {
-      results.push({
-        icon: '📁', title: m.nom, sub: `Modèle · ${m.titre}`,
-        action: () => afficherOngletAdmin('templates')
-      });
-    });
-
-  chargerNotifications()
-    .filter(n =>
-      n.titre.toLowerCase().includes(q) || n.message.toLowerCase().includes(q)
-    )
-    .slice(0, 3)
-    .forEach(n => {
-      results.push({
-        icon: '🔔', title: n.titre, sub: 'Notification',
-        action: () => afficherOngletAdmin('notifications')
-      });
-    });
-
-  return results;
-}
-
-/* ============================================================
-   AIDE RACCOURCIS
-   ============================================================ */
-function afficherAideRaccourcis() {
-  const overlay = document.getElementById('modal-overlay');
-  const body = document.getElementById('modal-body');
-  const footer = document.getElementById('modal-footer');
-  document.getElementById('modal-title').textContent = 'Raccourcis clavier';
-
-  const rows = [
-    ['Ctrl + K', 'Recherche globale'],
-    ['Ctrl + N', 'Nouveau message'],
-    ['Ctrl + S', 'Enregistrer (dans l\'éditeur)'],
-    ['Ctrl + Shift + L', 'Ouvrir le journal'],
-    ['Échap', 'Fermer une modale'],
-    ['?', 'Afficher cette aide']
-  ];
-  body.innerHTML = `<div class="shortcuts">${rows.map(([k, d]) => `
-    <div class="shortcut-row">
-      <span class="shortcut-row__desc">${d}</span>
-      <span class="shortcut-row__keys"><span class="gsearch__kbd">${k}</span></span>
-    </div>
-  `).join('')}</div>`;
-  footer.innerHTML = `<button type="button" class="btn btn--primaire" id="modal-cancel-btn">Fermer</button>`;
-
-  overlay.hidden = false;
-  document.body.style.overflow = 'hidden';
-  document.getElementById('modal-cancel-btn').addEventListener('click', fermerModal);
 }
 
 /* ============================================================
@@ -2724,7 +1806,6 @@ document.addEventListener('DOMContentLoaded', () => {
       sessionStorage.setItem(CLE_SESSION, 'ok');
       err.hidden = true;
       document.getElementById('form-login').reset();
-      journaliser('connexion', 'Connexion administrateur');
       basculerVue();
     } else {
       err.textContent = 'Identifiant ou mot de passe incorrect.';
@@ -2741,7 +1822,6 @@ document.addEventListener('DOMContentLoaded', () => {
     e.preventDefault(); retourSite();
   });
   document.getElementById('btn-deconnexion').addEventListener('click', () => {
-    journaliser('connexion', 'Déconnexion administrateur');
     sessionStorage.removeItem(CLE_SESSION);
     basculerVue();
     toast('Vous êtes déconnecté.', 'info');
@@ -2825,21 +1905,6 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   document.getElementById('btn-reset').addEventListener('click', toutEffacer);
 
-  /* ---- Écouteurs corbeille ---- */
-  document.getElementById('btn-empty-trash').addEventListener('click', viderCorbeille);
-  document.getElementById('trash-search').addEventListener('input', rendreCorbeille);
-
-  /* ---- Écouteurs journal ---- */
-  document.getElementById('log-filter-type').addEventListener('change', rendreJournal);
-  document.getElementById('btn-export-logs').addEventListener('click', exporterJournal);
-  document.getElementById('btn-clear-logs').addEventListener('click', purgerJournal);
-
-  /* ---- Écouteurs notifications ---- */
-  document.getElementById('btn-create-notif').addEventListener('click', creerNotification);
-
-  /* ---- Écouteurs modèles perso ---- */
-  document.getElementById('btn-save-template').addEventListener('click', sauvegarderModelePerso);
-
   /* ---- Modale ---- */
   document.getElementById('modal-close').addEventListener('click', fermerModal);
   document.getElementById('modal-overlay').addEventListener('click', (e) => {
@@ -2849,44 +1914,11 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Escape' && !document.getElementById('modal-overlay').hidden) fermerModal();
   });
 
-  /* ---- Compteurs initiaux ---- */
-  const cntLogs = document.getElementById('tab-count-logs');
-  if (cntLogs) cntLogs.textContent = chargerJournal().length;
-  const cntTrash = document.getElementById('tab-count-trash');
-  if (cntTrash) cntTrash.textContent = chargerCorbeille().length;
-
-  /* ---- Raccourcis clavier globaux ---- */
-  document.addEventListener('keydown', (e) => {
-    const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
-    const mod = isMac ? e.metaKey : e.ctrlKey;
-
-    if (mod && e.key === 'k') {
-      e.preventDefault();
-      if (estPageAdmin() && estConnecte()) ouvrirRechercheGlobale();
-    } else if (mod && e.key === 'n' && estPageAdmin() && estConnecte()) {
-      e.preventDefault();
-      afficherOngletAdmin('messages');
-      setTimeout(() => ouvrirEditeur(), 50);
-    } else if (mod && e.key === 's' && !document.getElementById('panel-editor').hidden) {
-      e.preventDefault();
-      sauvegarderDepuisEditeur();
-    } else if (mod && e.shiftKey && (e.key === 'L' || e.key === 'l')) {
-      if (estPageAdmin() && estConnecte()) {
-        e.preventDefault();
-        afficherOngletAdmin('logs');
-      }
-    } else if (e.key === '?' && estPageAdmin() && estConnecte() &&
-               !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
-      e.preventDefault();
-      afficherAideRaccourcis();
-    }
-  });
-
   /* ---- Identités + rendu initial ---- */
   majIdentites();
   basculerVue();
 
-  /* ---- Restauration brouillon ---- */
+  /* ---- Restauration brouillon au cas où ---- */
   if (estPageAdmin() && estConnecte() && localStorage.getItem(CLE_BROUILLON)) {
     setTimeout(() => {
       if (confirm('Un brouillon non enregistré a été trouvé. Le restaurer ?')) {
