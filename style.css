@@ -46,9 +46,11 @@ footer { border-top: 2px solid var(--bleu); padding: 1.5rem; text-align: center;
 .entete__inner { display: flex; flex: 1; flex-wrap: wrap; gap: 1rem; justify-content: space-between; align-items: center; }
 .brand, .admin-header__brand { display: flex; gap: .85rem; align-items: center; }
 .site-header__title { font-weight: 700; color: var(--bleu); }
-.alerte { padding: .8rem 1rem; text-align: center; color: #fff; background: var(--info); overflow-wrap: anywhere; }
-.alerte--attention { background: #b34000; }
-.alerte--urgent { background: var(--rouge); }
+.alerte { --couleur: var(--info); border-color: var(--couleur); }
+.alerte::before { background: var(--couleur); }
+.alerte .info__titre { color: var(--texte); }
+.alerte--attention { --couleur: #b34000; }
+.alerte--urgent { --couleur: var(--rouge); }
 .info__corps { flex: 1; min-width: 0; padding: .9rem 1rem; overflow-wrap: anywhere; }
 .info .info__corps p { padding: 0; white-space: pre-line; }
 .info__titre { display: block; color: var(--bleu); }
