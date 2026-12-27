@@ -6,6 +6,17 @@
   <meta name="description" content="Espace de communication du collège Romain Rolland — Dijon. Messages officiels de la direction." />
   <title>Espace de communication — Collège Romain Rolland, Dijon</title>
   <link rel="stylesheet" href="style.css" />
+  <style>
+    .pj { margin: 1rem 0; border: 1px solid #ddd; padding: .75rem; }
+    .pj__ligne { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin: .35rem 0; }
+    .pj__nom { flex: 1; min-width: 10rem; word-break: break-word; }
+    .pj-vue img, .pj-vue video { max-width: 100%; }
+    .pj-vue iframe { width: 100%; height: 65vh; border: 0; }
+    .pj-vue pre { white-space: pre-wrap; word-break: break-word; }
+    .pied-libre { white-space: pre-line; }
+    .pied-liens { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: inherit; }
+    .site-footer a, .site-footer div { color: inherit; }
+  </style>
 </head>
 <body>
 
@@ -83,6 +94,10 @@
     <div class="site-footer__inner">
       <div class="site-footer__devise">Liberté · Égalité · Fraternité</div>
       <div id="footer-college">Collège Romain Rolland — Dijon · Espace de communication</div>
+      <div id="pied-contact" class="pied-libre"></div>
+      <div id="pied-texte" class="pied-libre"></div>
+      <div id="pied-liens" class="pied-liens"></div>
+      <a href="#admin" class="btn btn--secondaire btn--petit" style="margin-top: .75rem; color: #000091; background: #fff;">Panel administratif</a>
     </div>
   </footer>
 
@@ -158,6 +173,9 @@
       Messages <span class="admin-tab__count" id="tab-count-messages">0</span>
     </button>
     <button class="admin-tab" data-tab="settings" role="tab">Paramètres</button>
+    <button class="admin-tab" data-tab="signalements" role="tab">
+      Problèmes signalés <span class="admin-tab__count" id="tab-count-signalements">0</span>
+    </button>
   </nav>
 
   <main class="admin-main">
@@ -293,6 +311,12 @@
                 <input class="field__input" type="text" id="ed-auteur" maxlength="80" required
                        placeholder="Ex. : M. le Principal, Mme la CPE…" />
                 <p class="field__error" id="ed-auteur-error" hidden></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="ed-pj">Pièces jointes (5 fichiers, 5 Mo chacun au maximum)</label>
+                <input type="file" id="ed-pj" multiple />
+                <div id="ed-pj-liste"></div>
               </div>
 
               <div class="field">
@@ -440,6 +464,26 @@
         </div>
       </div>
 
+      <div class="settings-section">
+        <h2 class="settings-section__title">Pied de page</h2>
+        <div class="settings-section__body">
+          <div class="field"><label class="field__label" for="pied-devise">Devise (vide = masquée)</label><input class="field__input" id="pied-devise" /></div>
+          <div class="field"><label class="field__label" for="pied-nom">Ligne principale (vide = nom et ville du collège)</label><input class="field__input" id="pied-nom" /></div>
+          <div class="field"><label class="field__label" for="pied-set-contact">Contact (adresse, téléphone, e-mail)</label><textarea class="field__textarea" id="pied-set-contact" rows="3"></textarea></div>
+          <div class="field"><label class="field__label" for="pied-set-texte">Texte libre (mentions, horaires…)</label><textarea class="field__textarea" id="pied-set-texte" rows="3"></textarea></div>
+          <div class="field"><label class="field__label" for="pied-set-liens">Liens : un par ligne, sous la forme Texte | https://adresse</label><textarea class="field__textarea" id="pied-set-liens" rows="3"></textarea></div>
+          <div class="field"><label class="field__label" for="pied-fond">Couleur de fond</label><input type="color" id="pied-fond" /></div>
+          <div class="field"><label class="field__label" for="pied-couleur">Couleur du texte</label><input type="color" id="pied-couleur" /></div>
+          <div class="field"><label class="field__label" for="pied-bord">Couleur de la bordure</label><input type="color" id="pied-bord" /></div>
+          <div class="field"><label class="field__label" for="pied-align">Alignement</label>
+            <select class="field__select" id="pied-align"><option value="center">Centré</option><option value="left">Gauche</option><option value="right">Droite</option></select></div>
+          <div class="form-actions">
+            <button type="button" class="btn btn--secondaire" id="btn-pied-reset">Réinitialiser</button>
+            <button type="button" class="btn btn--primaire" id="btn-pied">Enregistrer le pied de page</button>
+          </div>
+        </div>
+      </div>
+
       <div class="settings-section danger-zone">
         <h2 class="settings-section__title">Zone de danger</h2>
         <div class="settings-section__body">
@@ -452,6 +496,11 @@
         </div>
       </div>
 
+    </section>
+
+    <section class="admin-panel" id="panel-signalements" hidden>
+      <div class="admin-list" id="signal-list"></div>
+      <div class="empty-state" id="signal-empty">Aucun problème signalé.</div>
     </section>
 
   </main>
@@ -478,7 +527,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
          EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, writeBatch,
-         Timestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+         Timestamp, getDoc, addDoc, deleteDoc, Bytes } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
 import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 
@@ -611,6 +660,10 @@ function sauvegarderMessages(liste) {
     avant.delete(m.id);
   });
   avant.forEach((_, id) => ops.push(b => b.delete(doc(db, 'messages', id))));
+  const gardes = new Set(liste.flatMap(m => (m.pj || []).map(f => f.id)));
+  cacheMessages.flatMap(m => m.pj || []).filter(f => !gardes.has(f.id)).forEach(f => {
+    for (let n = 0; n < f.n; n++) ops.push(b => b.delete(doc(db, 'fichiers', f.id + '_' + n)));
+  });
   cacheMessages = structuredClone(liste);
   for (let i = 0; i < ops.length; i += 400) {
     const lot = writeBatch(db);
@@ -712,6 +765,182 @@ function statutEffectif(msg) {
 }
 
 /* ============================================================
+   PIÈCES JOINTES
+   ============================================================ */
+const MORCEAU = 900000, MAX_PJ = 5, MAX_OCTETS = 5 * 1024 * 1024;
+let pjEditeur = [];
+let urlApercu = null;
+
+function bouton(texte, action) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn--secondaire btn--petit';
+  b.textContent = texte;
+  b.addEventListener('click', action);
+  return b;
+}
+function ligne(f, ...boutons) {
+  const l = document.createElement('div');
+  l.className = 'pj__ligne';
+  const nom = document.createElement('span');
+  nom.className = 'pj__nom';
+  nom.textContent = `📎 ${f.nom} (${Math.max(1, Math.round(f.taille / 1024))} Ko)`;
+  l.append(nom, ...boutons);
+  return l;
+}
+function rendrePjEditeur() {
+  const z = document.getElementById('ed-pj-liste');
+  z.replaceChildren(...pjEditeur.map((f, i) =>
+    ligne(f, bouton('Retirer', () => { pjEditeur.splice(i, 1); rendrePjEditeur(); }))));
+}
+function ajouterPj(e) {
+  for (const file of e.target.files) {
+    if (pjEditeur.length >= MAX_PJ) { toast('5 pièces jointes au maximum.', 'error'); break; }
+    if (file.size > MAX_OCTETS) { toast(file.name + ' dépasse 5 Mo.', 'error'); continue; }
+    pjEditeur.push({ id: crypto.randomUUID(), nom: file.name, type: file.type, taille: file.size,
+                     n: Math.ceil(file.size / MORCEAU), file });
+  }
+  e.target.value = '';
+  rendrePjEditeur();
+}
+/* Découpe chaque nouveau fichier en morceaux stockés dans Firestore */
+async function envoyerPj() {
+  for (const f of pjEditeur.filter(x => x.file)) {
+    toast('Envoi de ' + f.nom + '…', 'info');
+    for (let n = 0; n < f.n; n++) {
+      const octets = new Uint8Array(await f.file.slice(n * MORCEAU, (n + 1) * MORCEAU).arrayBuffer());
+      await setDoc(doc(db, 'fichiers', f.id + '_' + n), { d: Bytes.fromUint8Array(octets) });
+    }
+  }
+  return pjEditeur.map(({ file, ...f }) => f);
+}
+async function lireFichier(f) {
+  if (f.file) return f.file;
+  const parts = await Promise.all(Array.from({ length: f.n }, (_, n) => getDoc(doc(db, 'fichiers', f.id + '_' + n))));
+  return new Blob(parts.map(p => p.data().d.toUint8Array()), { type: f.type || 'application/octet-stream' });
+}
+const pjIllisible = e => { console.error(e); toast('Impossible de lire ce fichier. Vous pouvez signaler le problème.', 'error'); };
+
+async function telechargerPj(f) {
+  try {
+    const url = URL.createObjectURL(await lireFichier(f));
+    const a = document.createElement('a');
+    a.href = url; a.download = f.nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  } catch (e) { pjIllisible(e); }
+}
+function ouvrirFenetre(titre, contenu, ...boutons) {
+  document.getElementById('modal-title').textContent = titre;
+  document.getElementById('modal-body').replaceChildren(contenu);
+  document.getElementById('modal-footer').replaceChildren(...boutons, bouton('Fermer', fermerModal));
+  document.getElementById('modal-overlay').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+async function apercuPj(f) {
+  try {
+    const blob = await lireFichier(f);
+    const ext = f.nom.split('.').pop().toLowerCase();
+    const vue = document.createElement('div');
+    vue.className = 'pj-vue';
+    let el, extra = [];
+    if (urlApercu) URL.revokeObjectURL(urlApercu);
+    const lien = type => (urlApercu = URL.createObjectURL(new Blob([blob], { type })));
+    if (ext === 'pdf') {
+      el = document.createElement('iframe'); el.title = f.nom; el.src = lien('application/pdf');
+      extra = [bouton('Ouvrir dans un onglet', () => window.open(urlApercu, '_blank'))];
+    } else if (/^(image|video|audio)\//.test(f.type)) {
+      el = document.createElement(f.type.startsWith('image') ? 'img' : f.type.split('/')[0]);
+      el.controls = true; el.alt = f.nom; el.src = lien(f.type);
+    } else if (f.type.startsWith('text/') || ['txt', 'csv', 'md', 'json'].includes(ext)) {
+      el = document.createElement('pre'); el.textContent = await blob.text();
+    } else {
+      el = document.createElement('p'); el.textContent = 'Aperçu non disponible pour ce format. Téléchargez le fichier.';
+    }
+    vue.appendChild(el);
+    ouvrirFenetre(f.nom, vue, ...extra, bouton('Télécharger', () => telechargerPj(f)));
+  } catch (e) { pjIllisible(e); }
+}
+function signalerPj(msg, f) {
+  const z = document.createElement('div');
+  z.innerHTML = `<div class="field"><label class="field__label" for="sig-motif">Problème</label>
+    <select class="field__select" id="sig-motif"><option>Le fichier ne s’ouvre pas</option><option>Le contenu est illisible</option>
+    <option>Mauvais fichier</option><option>Autre</option></select></div>
+    <div class="field"><label class="field__label" for="sig-texte">Précisions (facultatif, sans information personnelle)</label>
+    <textarea class="field__textarea" id="sig-texte" maxlength="500" rows="4"></textarea></div>`;
+  const envoi = bouton('Envoyer', () => {
+    envoi.disabled = true;
+    addDoc(collection(db, 'signalements'), {
+      titre: msg.titre.slice(0, 200), fichier: f.nom.slice(0, 200),
+      motif: z.querySelector('#sig-motif').value, commentaire: z.querySelector('#sig-texte').value.trim(),
+      date: Timestamp.now()
+    }).then(() => { fermerModal(); toast('Problème signalé. Merci.', 'success'); })
+      .catch(e => { envoi.disabled = false; erreurBase(e); });
+  });
+  ouvrirFenetre('Signaler un problème de lecture', z, envoi);
+}
+function afficherPj(zone, msg) {
+  if (!msg.pj || !msg.pj.length) return;
+  const boite = document.createElement('div');
+  boite.className = 'pj';
+  boite.append(...msg.pj.map(f => ligne(f,
+    bouton('Aperçu', () => apercuPj(f)),
+    bouton('Télécharger', () => telechargerPj(f)),
+    bouton('Signaler un problème de lecture', () => signalerPj(msg, f)))));
+  zone.appendChild(boite);
+}
+
+/* ============================================================
+   PROBLÈMES SIGNALÉS
+   ============================================================ */
+function rendreSignalements(snap) {
+  document.getElementById('tab-count-signalements').textContent = snap.size;
+  document.getElementById('signal-empty').hidden = snap.size > 0;
+  const docs = [...snap.docs].sort((a, b) => b.data().date.toMillis() - a.data().date.toMillis());
+  document.getElementById('signal-list').replaceChildren(...docs.map(d => {
+    const x = d.data();
+    const el = document.createElement('div');
+    el.className = 'admin-item';
+    el.innerHTML = `<div class="admin-item__body"><div class="admin-item__title">${echapperHTML(x.motif)}</div>
+      <div>${echapperHTML(x.commentaire)}</div>
+      <div class="admin-item__meta">${echapperHTML(x.titre)} · ${echapperHTML(x.fichier)} · ${formaterDate(x.date.toDate().toISOString(), true)}</div></div>`;
+    el.appendChild(bouton('Marquer comme traité', () => deleteDoc(d.ref).catch(erreurBase)));
+    return el;
+  }));
+}
+
+/* ============================================================
+   PIED DE PAGE
+   ============================================================ */
+const PIED_DEFAUT = { devise: 'Liberté · Égalité · Fraternité', nom: '', contact: '', texte: '', liens: '',
+                      fond: '#ffffff', couleur: '#161616', bord: '#000091', align: 'center' };
+const CHAMPS_PIED = { devise: 'pied-devise', nom: 'pied-nom', contact: 'pied-set-contact', texte: 'pied-set-texte',
+                      liens: 'pied-set-liens', fond: 'pied-fond', couleur: 'pied-couleur', bord: 'pied-bord', align: 'pied-align' };
+let cachePied = { ...PIED_DEFAUT };
+
+function remplirPied() {
+  Object.entries(CHAMPS_PIED).forEach(([k, id]) => document.getElementById(id).value = cachePied[k]);
+}
+function appliquerPied() {
+  const p = cachePied, pied = document.querySelector('.site-footer');
+  Object.assign(pied.style, { background: p.fond, color: p.couleur, borderTopColor: p.bord, textAlign: p.align,
+                              justifyContent: p.align });
+  const devise = pied.querySelector('.site-footer__devise');
+  devise.textContent = p.devise;
+  devise.style.color = 'inherit';
+  document.getElementById('pied-contact').textContent = p.contact;
+  document.getElementById('pied-texte').textContent = p.texte;
+  document.getElementById('pied-liens').replaceChildren(...p.liens.split('\n').map(l => {
+    const [texte, url] = l.split('|').map(v => (v || '').trim());
+    if (!texte || !/^(https?:|mailto:|tel:)/i.test(url)) return '';
+    const a = document.createElement('a');
+    a.href = url; a.textContent = texte; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  }));
+  majIdentites();
+}
+
+/* ============================================================
    TOAST
    ============================================================ */
 function toast(message, type = 'info') {
@@ -770,6 +999,7 @@ function creerCarteMessage(msg, opts = {}) {
       </div>
       <div class="message-card__excerpt">${echapperHTML(extrait)}</div>
       <div class="message-card__full rich-content">${nettoyerHTML(msg.contenu)}</div>
+      <div class="message-card__full pj-zone"></div>
       <div class="message-card__author">
         Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
         ${tagsHTML}
@@ -783,6 +1013,11 @@ function creerCarteMessage(msg, opts = {}) {
       </div>
     </div>
   `;
+
+  const zone = card.querySelector('.pj-zone');
+  afficherPj(zone, msg);
+  zone.addEventListener('click', e => e.stopPropagation());
+  zone.addEventListener('keydown', e => e.stopPropagation());
 
   const hint = card.querySelector('.message-card__hint');
   if (!opts.apercu) {
@@ -827,6 +1062,9 @@ function ouvrirModalMessage(msg) {
       Créé par : <strong>${echapperHTML(msg.auteur)}</strong>
     </div>
   `;
+  const zonePj = document.createElement('div');
+  body.appendChild(zonePj);
+  afficherPj(zonePj, msg);
   footer.innerHTML = `
     <button type="button" class="btn btn--secondaire" id="modal-print">Imprimer</button>
     <button type="button" class="btn btn--primaire" id="modal-close-btn">Fermer</button>
@@ -930,7 +1168,7 @@ function rendrePublic() {
   const settings = initSettings();
   document.getElementById('pub-nom-college').textContent = settings.nomCollege;
   document.getElementById('pub-ville-college').textContent = settings.ville + ' · Éducation nationale';
-  document.getElementById('footer-college').textContent = `${settings.nomCollege} — ${settings.ville} · Espace de communication`;
+  document.getElementById('footer-college').textContent = cachePied.nom || `${settings.nomCollege} — ${settings.ville} · Espace de communication`;
 
   const publies = messagesPublics();
   const filtres = filtrerEtTrierPublic(publies);
@@ -1252,6 +1490,7 @@ function chargerNouveauDansEditeur() {
   document.getElementById('editor-title').textContent = 'Nouveau message';
   document.getElementById('editor-subtitle').textContent = 'Rédigez votre message et configurez sa publication.';
   document.getElementById('ed-id').value = '';
+  pjEditeur = []; rendrePjEditeur();
   document.getElementById('ed-titre').value = '';
   document.getElementById('ed-contenu').innerHTML = '';
   document.getElementById('ed-auteur').value = '';
@@ -1272,6 +1511,7 @@ function chargerDansEditeur(msg) {
   document.getElementById('editor-title').textContent = 'Modifier le message';
   document.getElementById('editor-subtitle').textContent = 'Créé le ' + formaterDate(msg.date, true);
   document.getElementById('ed-id').value = msg.id;
+  pjEditeur = [...(msg.pj || [])]; rendrePjEditeur();
   document.getElementById('ed-titre').value = msg.titre;
   document.getElementById('ed-contenu').innerHTML = nettoyerHTML(msg.contenu);
   document.getElementById('ed-auteur').value = msg.auteur;
@@ -1372,7 +1612,7 @@ function validerEditeur() {
 /* ============================================================
    ÉDITEUR — sauvegarde
    ============================================================ */
-function sauvegarderDepuisEditeur() {
+async function sauvegarderDepuisEditeur() {
   if (!validerEditeur()) {
     const err = document.querySelector('.field__error:not([hidden])');
     if (err) err.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -1402,6 +1642,13 @@ function sauvegarderDepuisEditeur() {
     return;
   }
 
+  const bouton = document.getElementById('editor-save');
+  let pj;
+  bouton.disabled = true;
+  try { pj = await envoyerPj(); }
+  catch (e) { erreurBase(e); return; }
+  finally { bouton.disabled = false; }
+
   const messages = chargerMessages();
   const now = new Date().toISOString();
 
@@ -1410,7 +1657,7 @@ function sauvegarderDepuisEditeur() {
     if (idx !== -1) {
       messages[idx] = {
         ...messages[idx],
-        titre, contenu, auteur, tags, categorie,
+        pj, titre, contenu, auteur, tags, categorie,
         public: public_, statut, datePublication, dateExpiration, epingle,
         dateModif: now
       };
@@ -1418,7 +1665,7 @@ function sauvegarderDepuisEditeur() {
     toast('Message modifié.', 'success');
   } else {
     messages.push({
-      id: genId(), titre, contenu, auteur, tags, categorie,
+      pj, id: genId(), titre, contenu, auteur, tags, categorie,
       public: public_, statut, datePublication, dateExpiration, epingle,
       date: now, dateModif: null
     });
@@ -1459,6 +1706,7 @@ function construireMessageDepuisEditeur() {
   const auteur = document.getElementById('ed-auteur').value.trim() || '(Créateur non renseigné)';
   return {
     id: 'preview',
+    pj: pjEditeur,
     titre,
     contenu,
     auteur,
@@ -1734,7 +1982,7 @@ function majIdentites() {
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.textContent = txt; });
   document.getElementById('pub-nom-college').textContent = s.nomCollege;
   document.getElementById('pub-ville-college').textContent = s.ville + ' · Éducation nationale';
-  document.getElementById('footer-college').textContent = `${s.nomCollege} — ${s.ville} · Espace de communication`;
+  document.getElementById('footer-college').textContent = cachePied.nom || `${s.nomCollege} — ${s.ville} · Espace de communication`;
 }
 
 /* ============================================================
@@ -1782,7 +2030,7 @@ function afficherOngletAdmin(tab) {
   document.querySelectorAll('.admin-tab').forEach(b =>
     b.classList.toggle('is-active', b.dataset.tab === tab));
 
-  ['dashboard', 'messages', 'settings'].forEach(t => {
+  ['dashboard', 'messages', 'settings', 'signalements'].forEach(t => {
     document.getElementById('panel-' + t).hidden = t !== tab;
   });
   document.getElementById('panel-editor').hidden = true;
@@ -1793,7 +2041,7 @@ function afficherOngletAdmin(tab) {
     document.getElementById('panel-messages').hidden = false;
     document.getElementById('panel-editor').hidden = true;
     rendreListeAdmin();
-  } else if (tab === 'settings') rendreSettings();
+  } else if (tab === 'settings') { rendreSettings(); remplirPied(); }
 }
 
 /* ============================================================
@@ -1943,7 +2191,25 @@ document.addEventListener('DOMContentLoaded', () => {
   }, erreurBase);
 
   let brouillonPropose = false;
-  onAuthStateChanged(auth, () => {
+  onSnapshot(doc(db, 'parametres', 'pied'), d => {
+    cachePied = { ...PIED_DEFAUT, ...(d.data() || {}) };
+    appliquerPied();
+  }, erreurBase);
+  document.getElementById('ed-pj').addEventListener('change', ajouterPj);
+  document.getElementById('btn-pied').addEventListener('click', () => {
+    const p = {};
+    Object.entries(CHAMPS_PIED).forEach(([k, id]) => p[k] = document.getElementById(id).value.trim());
+    setDoc(doc(db, 'parametres', 'pied'), p).then(() => toast('Pied de page enregistré.', 'success')).catch(erreurBase);
+  });
+  document.getElementById('btn-pied-reset').addEventListener('click', () => {
+    if (confirm('Revenir au pied de page d’origine ?'))
+      deleteDoc(doc(db, 'parametres', 'pied')).then(() => { cachePied = { ...PIED_DEFAUT }; remplirPied(); appliquerPied(); }).catch(erreurBase);
+  });
+
+  let arretSignal = null;
+  onAuthStateChanged(auth, user => {
+    if (arretSignal) { arretSignal(); arretSignal = null; }
+    if (user) arretSignal = onSnapshot(collection(db, 'signalements'), rendreSignalements, erreurBase);
     ecouterMessages();
     basculerVue();
     if (!brouillonPropose && estPageAdmin() && estConnecte() && localStorage.getItem(CLE_BROUILLON)) {
