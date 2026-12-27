@@ -38,6 +38,10 @@
       <p>Cliquez sur une carte pour lire le message complet et afficher son créateur.</p>
     </div>
 
+    <p style="margin-bottom: 1.25rem;">
+      <button type="button" class="btn btn--primaire" id="btn-notif" hidden>Activer les notifications</button>
+    </p>
+
     <div class="filter-bar">
       <div class="filter-bar__row">
         <div class="search-wrap">
@@ -475,6 +479,8 @@ import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged,
          EmailAuthProvider, reauthenticateWithCredential, updatePassword } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import { getFirestore, collection, doc, query, where, onSnapshot, setDoc, writeBatch,
          Timestamp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+import { getMessaging, getToken, isSupported } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js';
 
 const app = initializeApp({
   apiKey: "AIzaSyCOi9LvO1sYZRv0M9BsJAnchvQ4HSHGBio",
@@ -1957,6 +1963,34 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 window.addEventListener('hashchange', basculerVue);
+
+/* ============================================================
+   NOTIFICATIONS
+   ============================================================ */
+const CLE_PUSH = 'BDCBZuVQZNC53VfySvZobyiSFBokTy3EiCxiwvdy3PUfEPNRTM0WGsD6iBL8R3uTlKlly-fw2xmYsHcTZdzoJWo';
+
+async function abonner() {
+  await navigator.serviceWorker.register('sw.js');
+  const reg = await navigator.serviceWorker.ready;
+  const token = await getToken(getMessaging(app), { vapidKey: CLE_PUSH, serviceWorkerRegistration: reg });
+  await setDoc(doc(db, 'abonnes', token), { le: Timestamp.now() });
+}
+
+isSupported().then(ok => {
+  if (!ok) return;
+  const btn = document.getElementById('btn-notif');
+  const actif = () => { btn.textContent = 'Notifications activées'; btn.disabled = true; };
+  btn.hidden = false;
+  if (Notification.permission === 'granted') abonner().then(actif).catch(console.error);
+  btn.addEventListener('click', async () => {
+    if (await Notification.requestPermission() !== 'granted') {
+      toast('Notifications refusées dans les réglages du navigateur.', 'error');
+      return;
+    }
+    try { await abonner(); actif(); toast('Notifications activées.', 'success'); }
+    catch (e) { erreurBase(e); }
+  });
+});
 </script>
 
 </body>
