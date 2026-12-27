@@ -27,15 +27,18 @@
     </div>
   </header>
 
-  <div class="alerte" id="alerte" role="alert" hidden>
-    <strong id="alerte-type"></strong> <span id="alerte-texte"></span>
-  </div>
-
   <main class="container">
     <h1 class="page-title">Informations du collège</h1>
     <p class="page-subtitle">
       Retrouvez ici les communications officielles de la direction du collège.
     </p>
+
+    <div class="info alerte" id="alerte" role="alert" hidden>
+      <div class="info__corps">
+        <strong class="info__titre" id="alerte-titre"></strong>
+        <p id="alerte-texte"></p>
+      </div>
+    </div>
 
     <div class="info" id="bandeau" role="status">
       <div class="info__corps">
@@ -431,6 +434,10 @@
               <option value="attention">Attention (orange)</option>
               <option value="urgent">Urgent (rouge)</option>
             </select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="alerte-set-titre">Titre (facultatif)</label>
+            <input class="field__input" type="text" id="alerte-set-titre" maxlength="80" />
           </div>
           <div class="field">
             <label class="field__label" for="alerte-set-texte">Message</label>
@@ -2298,19 +2305,21 @@ document.addEventListener('DOMContentLoaded', () => {
   onSnapshot(doc(db, 'parametres', 'alerte'), d => {
     const a = d.data() || {};
     const type = TYPES_ALERTE[a.type] ? a.type : 'info';
-    parId('alerte').className = 'alerte alerte--' + type;
+    parId('alerte').className = 'info alerte alerte--' + type;
     parId('alerte').hidden = a.actif !== true || !a.texte;
-    parId('alerte-type').textContent = TYPES_ALERTE[type] + ' :';
+    parId('alerte-titre').textContent = a.titre || TYPES_ALERTE[type];
     parId('alerte-texte').textContent = a.texte || '';
     if (document.activeElement !== parId('alerte-set-texte')) {
       parId('alerte-set-texte').value = a.texte || '';
       parId('alerte-set-type').value = type;
     }
+    if (document.activeElement !== parId('alerte-set-titre')) parId('alerte-set-titre').value = a.titre || '';
   }, erreurBase);
   const ecrireAlerte = (actif, message) => {
     const texte = actif ? parId('alerte-set-texte').value.trim() : '';
     if (actif && !texte) return toast('Saisissez le message de l’alerte.', 'error');
-    setDoc(doc(db, 'parametres', 'alerte'), { type: parId('alerte-set-type').value, texte, actif })
+    setDoc(doc(db, 'parametres', 'alerte'), { type: parId('alerte-set-type').value,
+      titre: actif ? parId('alerte-set-titre').value.trim() : '', texte, actif })
       .then(() => toast(message, 'success')).catch(erreurBase);
   };
   parId('btn-alerte-on').addEventListener('click', () => ecrireAlerte(true, 'Alerte publiée.'));
